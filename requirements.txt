@@ -1,0 +1,21 @@
+# Core dependencies — Agent 5 integration layer (app + evaluation + scripts).
+# Loose lower bounds on purpose; Python 3.14 wheels for the audio stack are
+# still maturing, so pin exact versions only once your environment resolves.
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.3
+joblib>=1.3
+soundfile>=0.12
+librosa>=0.10
+streamlit>=1.30
+pytest>=7.0
+# ---------------------------------------------------------------------------
+# OPTIONAL extras (uncomment / install separately when actually needed):
+# - Deep audio + text models (Agent 4): large downloads, GPU strongly advised
+#     torch>=2.0
+#     transformers>=4.35
+# - Gradient boosting alternative (Agent 3 option):
+#     xgboost>=2.0
+# The app/eval/predictor code imports all of the above defensively and keeps
+# working (classical joblib path or honest no-model state) without them.
+# ---------------------------------------------------------------------------

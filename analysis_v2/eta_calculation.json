@@ -1,0 +1,182 @@
+{
+  "domain": "A4 training ETA (Round 2)",
+  "machine_measured": {
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 8188 MiB (7.6 GiB usable)",
+    "cpu_cores": 22,
+    "ram_gb": 15,
+    "disk_free_gb": 127,
+    "python": "/usr/bin/python3: torch 2.7.1+cu118, scikit-learn 1.9.0, transformers 5.13.1",
+    "librosa_available": false,
+    "feature_backend_active": "numpy fallback (src/features/audio_features.py)",
+    "conda_env_named_sklearn_present": false,
+    "hf_encoder_cache_present": false,
+    "loadavg_during_bench": 5.09
+  },
+  "assumptions": {
+    "zip_total_gb_189": 80,
+    "zip_avg_mb": 423.3,
+    "zip_range_mb": [190, 980],
+    "train_dev_participants": 142,
+    "train_participants": 107,
+    "dev_participants": 35,
+    "test_participants_excluded_from_training": 47,
+    "download_gb_train_dev": 60.1,
+    "download_gb_s0_24_participants": 10.2,
+    "download_gb_test_alone": 19.9,
+    "bandwidth_mbps_scenarios": [25, 50, 100, 200, 500],
+    "download_hours": {
+      "s0_10.2gb": {"25": 0.9, "50": 0.45, "100": 0.23, "200": 0.11, "500": 0.05},
+      "train_dev_60.1gb": {"25": 5.34, "50": 2.67, "100": 1.34, "200": 0.67, "500": 0.27}
+    },
+    "bandwidth_label": "ASSUMPTION pending A1 (formula: hours = GB*8 / Mbps * 1000 / 3600)",
+    "participant_speech_per_participant_min": {"low": 4.8, "central": 7.5, "high": 11.0, "label": "ESTIMATE (session 12-20 min x participant fraction 0.40-0.55)"},
+    "train_dev_participant_audio_hours": {"low": 11.4, "central": 17.8, "high": 26.0},
+    "windows_10s_nonoverlap": {"train_dev": {"low": 4090, "central": 6390, "high": 9372}, "train_only_central": 4815, "dev_only_central": 1575, "s0_central": 1080},
+    "unzip_effective_mb_per_s": {"range": [150, 800], "central": 300, "label": "ESTIMATE"}
+  },
+  "measured_primitives": {
+    "classical_feature_extraction_numpy_fallback": {
+      "label": "MEASURED (synthetic tone+harmonic+pause clips, project extract_features, includes wav load)",
+      "5s": {"n": 20, "sec_per_clip_mean": 0.0253, "rtf": 0.0051},
+      "10s": {"n": 12, "sec_per_clip_mean": 0.0648, "rtf": 0.0065},
+      "60s": {"n": 3, "sec_per_clip_mean": 0.840, "rtf": 0.0140},
+      "300s_joined_participant_proxy": {"n": 1, "sec": 4.48, "rtf": 0.0149},
+      "smoke_3s_project_clips": {"n": 12, "sec_per_clip_mean": 0.0209},
+      "rate_long_audio_sec_per_audio_hour_sequential": 54,
+      "parallel_pool8_16x30s": {"sequential_sec": 2.71, "pool_incl_startup_sec": 1.54, "speedup_incl_startup": 1.76, "label": "MEASURED small job (startup-bound); sustained 142-participant speedup ESTIMATE 3-6x with pinned threads"}
+    },
+    "frozen_ssl_wav2vec2_base_architecture_random_weights": {
+      "label": "MEASURED on RTX 4070 fp16, Wav2Vec2Config defaults (94.4M params, hidden 768, 12 layers, 10s@16k input, seq len 499); random weights = identical FLOPs to pretrained",
+      "forward_B1_hidden_states": {"sec_per_batch": 0.0114, "windows_per_sec": 87.7, "peak_alloc_gib": 0.30},
+      "forward_B8_hidden_states": {"sec_per_batch": 0.0613, "windows_per_sec": 130.6, "peak_alloc_gib": 1.01},
+      "forward_B16_hidden_states": {"sec_per_batch": 0.1176, "windows_per_sec": 136.1, "peak_alloc_gib": 1.82},
+      "forward_B8_no_hidden_states": {"sec_per_batch": 0.0589, "windows_per_sec": 135.9, "peak_alloc_gib": 0.94},
+      "pipeline_effective_windows_per_sec_estimate": [30, 80]
+    },
+    "fine_tune_last2_layers": {
+      "label": "MEASURED (random-weight arch, last 2 encoder layers + linear head trainable = 14.18M params)",
+      "B4_no_ckpt": {"sec_per_step": 0.078, "peak_alloc_gib": 1.41},
+      "B8_no_ckpt": {"sec_per_step": 0.1506, "windows_per_sec": 53.1, "peak_alloc_gib": 2.53},
+      "B8_grad_ckpt": {"sec_per_step": 0.2272, "peak_alloc_gib": 1.28, "ckpt_cost_factor_vs_no_ckpt": 1.51},
+      "B16_grad_ckpt": {"sec_per_step": 0.4524, "peak_alloc_gib": 2.27}
+    },
+    "melcnn_from_scratch_train_deep_shape": {
+      "label": "MEASURED B=32, 1x64x96",
+      "train_sec_per_step": 0.0047, "forward_sec_per_step_B32": 0.0014, "peak_alloc_gib": 0.147
+    },
+    "heads": {
+      "label": "MEASURED (random matrices at production shapes, task=both for CV)",
+      "lr_cv_5fold_3seeds_n142x119_sec": 0.59,
+      "lr_cv_5fold_1seed_n107x119_sec": 0.21,
+      "svm_cv_5fold_1seed_n142_sec": 0.16,
+      "hgb_cv_5fold_1seed_n142_sec": 2.19,
+      "rf_cv_5fold_1seed_n142_sec": 4.79,
+      "single_fits_n142_sec": {"logistic_regression": 0.02, "svm": 0.03, "random_forest": 0.83, "hist_gradient_boosting": 0.51},
+      "embedding_head_fit_participant_mean_142x768_sec": 0.0075,
+      "embedding_head_fit_window_5760x768_sec": 0.24,
+      "lr_predict_proba_1row_via_project_api_ms": 1.3,
+      "log_mel_5s_ms": 17.4, "log_mel_10s_ms": 20.3,
+      "all_heads_cv_ensemble_calibration_budget_min": 1
+    },
+    "transcript_parse_300rows_ms": 1.15
+  },
+  "stage_estimates_central": {
+    "data": {
+      "unzip_train_dev_sec": {"at_150mbps": 401, "at_300mbps": 200, "at_800mbps": 75, "label": "ESTIMATE (60,100 MB / rate)"},
+      "index_and_slice_sec": "<1 (parse MEASURED 1.15 ms/participant)",
+      "sliced_participant_audio_if_materialised_gb": 2.05
+    },
+    "classical_features_participant_level": {
+      "arithmetic": "63,900 s audio x RTF 0.015",
+      "sequential_sec": 959, "sequential_min": 16.0,
+      "range_min_over_audio_uncertainty": [10.2, 23.4],
+      "pooled_8_workers_min_estimate": [3, 5],
+      "s0_sequential_sec": 162
+    },
+    "classical_features_window_level_optional": {
+      "arithmetic": "6,390 windows x 0.065 s",
+      "sequential_sec": 415
+    },
+    "ssl_embeddings_per_encoder": {
+      "pure_compute_batched_sec": 47,
+      "pure_compute_B1_loop_sec": 73,
+      "pipeline_sec_estimate": [80, 213],
+      "pipeline_windows_per_sec_assumed": [30, 80],
+      "x3_encoders_pipeline_min": [4, 11],
+      "storage_fp32_mb": 19.6, "storage_fp16_mb": 9.8, "bytes_per_window_fp32": 3072,
+      "pretrained_download_per_encoder_mb_fp32": 378
+    },
+    "fine_tune": {
+      "gate": "Only if frozen probe beats classical on dev (RECOMMENDATION.md)",
+      "train_windows_central": 4815, "steps_per_epoch_B8": 602, "plan_epochs_x_seeds": "4 x 3", "total_steps": 7224,
+      "last2_no_ckpt_pure_compute_min": 18.1,
+      "last2_gradckpt_pure_compute_min": 27.3,
+      "lora_pure_compute_min_estimate": [18, 25],
+      "full_ft_pure_compute_min_estimate": [24, 36],
+      "realistic_wall_last2_lora_hours": [0.5, 1.8],
+      "realistic_wall_full_ft_hours": [0.6, 3.0],
+      "overhead_factor_estimate": {"pre_cached_windows": [1.5, 2.5], "reslice_per_epoch": [3, 6]},
+      "dev_eval_per_epoch_sec_measured_scale": 12,
+      "window_cache_fp16_train_gb": 1.54,
+      "checkpoint_mb": {"last2_weights_fp32": 56.7, "last2_with_adam_estimate": 170, "full_ft_with_adam_estimate": 1130, "lora_r8_with_adam_estimate": 40}
+    }
+  },
+  "inference_per_clip_warm_excl_load_and_asr": {
+    "classical_5s_ms": 27, "classical_10s_ms": 66,
+    "ssl_encoder_10s_B1_ms_measured": 11.4, "ssl_total_5s_ms_estimate": [30, 80], "ssl_total_10s_ms_estimate": [40, 100],
+    "fused_5s_ms_estimate": [60, 110], "fused_10s_ms_estimate": [90, 150],
+    "pooled_60_windows_ssl_batched_sec": 0.46,
+    "pooled_60_windows_classical_window_sec": 3.9,
+    "classical_joined_600s_sec": 9.0,
+    "cold_start_sec_estimate": [5, 20]
+  },
+  "scenarios": {
+    "S0_prototype_24_participants": {
+      "machine_excl_download_min": [3, 10],
+      "download_min_at_mbps": {"25": 54, "100": 13.6, "500": 2.7},
+      "wall_incl_download": {"low_500mbps": "~6 min", "central_100mbps": "~20 min", "high_25mbps": "~65 min"},
+      "gpu_hours": 0.02,
+      "critical_path": "access -> download -> features (minutes)"
+    },
+    "S1_full_frozen_probe_142": {
+      "machine_excl_download": {"sequential_min": [25, 45], "pooled_8workers_min": [8, 20], "encoders": 1, "plus_3_encoders_min": [3, 8]},
+      "wall_incl_download": {"low_500mbps": "~30 min", "central_100mbps": "~1.7 h", "high_25mbps": "~6 h"},
+      "gpu_hours": [0.05, 0.3],
+      "critical_path": "access -> download (60-90% of wall at <=100 Mb/s) -> classical extraction if sequential"
+    },
+    "S2_full_fine_tune_gated": {
+      "machine_excl_download_hours": [1, 3.5],
+      "wall_incl_download": {"low_500mbps_lora": "~1.5 h", "central_100mbps": "~3-4 h", "high_25mbps_fullft": "~8-9 h"},
+      "gpu_hours_total": [0.6, 3.3],
+      "critical_path": "access -> download -> fine-tune dataloader/step overhead"
+    }
+  },
+  "bottleneck": "Download/network (+ human access latency) for S1/S2 wall-clock; sequential classical extraction (16 min) is the compute bottleneck in S1; dataloader/step overhead in S2 fine-tune. Heads/CV/calibration <1 min MEASURED (<1% of every scenario).",
+  "top_speedups": [
+    "Start USC access immediately; resumable multi-connection download; S0 first (test split excluded saves 19.9 GB)",
+    "Pin numpy-fallback feature backend (avoid librosa pyin blowup, ESTIMATE 10-100x feature time + invalidates heads)",
+    "8-worker parallel classical extraction with pinned threads (ESTIMATE 16 min -> 3-5 min)",
+    "Compute SSL embeddings once, batched B=16 (136 vs 88 win/s MEASURED); never re-run encoder per fold/seed",
+    "Pre-cache fine-tune windows as fp16 memmap 1.54 GB (ESTIMATE 2-3x FT wall vs re-slicing per epoch)",
+    "Participant-mean heads (n=142)"
+  ],
+  "risks": [
+    {"id": "R1", "risk": "USC access latency (human, unknown) + possible server throttling; download is schedule-critical", "mitigation": "S0 24-file pull first to measure achieved bandwidth/unzip expansion/participant-speech hours"},
+    {"id": "R2", "risk": "Disk: 127 GB free MEASURED vs 60.1 GB zips + ESTIMATE 60-120 GB unzipped + caches", "mitigation": "per-participant unzip->verify->delete-zip streaming; max 2 FT checkpoints/seed"},
+    {"id": "R3", "risk": "Feature-backend consistency: librosa (pyin F0) vs numpy fallback (autocorr F0) give different values for same 119 names; extract_features auto-switches if librosa importable; pyin on 450s joined audio ESTIMATE RTF 0.1-1.0 => 1.8-18 h for 142", "mitigation": "pin+record backend/version; same backend train/inference; re-benchmark+retrain if switching"},
+    {"id": "R4", "risk": "VRAM 8 GB: full FT B=16 no-ckpt OOM corner (ESTIMATE); measured peaks fine for frozen B16 (1.82 GiB) and last2 B8 (2.53 GiB)", "mitigation": "B=8 default; grad checkpointing for full FT/B>=16 (x1.51 step cost MEASURED)"},
+    {"id": "R5", "risk": "RAM 15 GB shared; contention during bench (loadavg 5.1)", "mitigation": "cap feature workers 4-8 with pinned threads; run extraction and FT sequentially"},
+    {"id": "R6", "risk": "Participant-speech volume ESTIMATE x2.3 range (11.4-26.0 h); all feature/SSL/FT times scale linearly", "mitigation": "S0 manifest replaces estimate with count"},
+    {"id": "R7", "risk": "Synthetic->real pipeline I/O overhead unmeasured (budgeted as ESTIMATE factors)", "mitigation": "cross-check with A3 latency benchmark; S0 timing"}
+  ],
+  "checkpoints": {
+    "download": "zips + sha256 manifest (external wget -c/aria2c; 142/142 gate)",
+    "unzip_index": "data/processed/manifest.json via loader.load_participants (seconds, deterministic)",
+    "slicing": "windows_index.json + optional fp16 memmap 1.54 GB train (per-participant skip-if-exists)",
+    "classical_features": "per-participant 119-vector shards (~0.2 MB total); current code has no resume - add skip-if-exists in training round",
+    "ssl_embeddings": "embeddings/<model>/<pid>.npy fp16 [n_win,768], 9.8 MB/encoder total; skip-if-exists",
+    "heads": "models/*.joblib + metrics JSON per seed (existing scripts; rerun <=1 min)",
+    "fine_tune": "per-epoch last.pt/best.pt (last2 ~170 MB, LoRA ~40 MB ESTIMATE, full ~1.13 GB); current train_deep saves final only - add epoch resume in gated training round"
+  },
+  "bench_artifacts": "/tmp/opencode/a4/bench{1,2,3}.py + bench{1,2,3}.json (synthetic/random-weight only; no project files written)"
+}

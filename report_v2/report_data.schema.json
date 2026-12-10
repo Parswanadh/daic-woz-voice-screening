@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DAIC-WOZ Round-2 report_data.json contract",
+  "description": "Keys that build_report.py requires in report_data.json. The orchestrator integrates A1-A4 JSON/MD outputs into ONE report_data.json with exactly this shape, then runs: python build_report.py report_data.json -o index.html. build_report.py validates the same required keys and fails loudly listing every missing one. Types below mirror the builder: strings are HTML-escaped on insertion; numbers in accuracy arrays are formatted to 3 decimals in the table and used raw by the SVG chart.",
+  "x_orchestrator_notes": [
+    "Top level must contain all 11 keys: meta, hero_numbers, pipeline_steps, accuracy, strategy, latency, training_eta, dataset, recommended, risks, agents.",
+    "accuracy.auc_by_budget (A2): participant-level AUC ranges per audio budget — 1x5s 0.50-0.60, 1x10s 0.53-0.63, 3x10s 0.56-0.66, 10x10s/full 0.55-0.68, with per-tier uncertain_band strings 1x5s [0.28, 0.72], 1x10s [0.32, 0.68], pooled [0.35, 0.65]. These are A2 extrapolations (short_clip_accuracy.md §6), labelled as such in basis; the full-interview fetched anchor is Sepideh test AUC 0.578 (accuracy.anchor_auc). Builder fails if any row has auc_lo > auc_mid or auc_mid > auc_hi.",
+    "strategy (A2 §5): short-clip accuracy scheme — many participant-only 10s windows stride 5 + random 5s subcrops, frozen mid-layer SSL (WavLM-8/HuBERT-10/wav2vec2-8) + classical functionals, >=5 seed ensemble, mean-logit pooling at inference, per-budget-tier calibration, per-tier uncertain bands.",
+    "accuracy.clip_seconds, auc_lo, auc_mid, auc_hi must be non-empty arrays of equal length (seconds of audio; AUC range low/central/high). chance_auc is normally 0.5; anchor_auc is the honest literature anchor (0.578).",
+    "latency.tiers[].latency_ms is a number (milliseconds) used for the bar chart; latency_display is the human string shown in the table (e.g. '~420 ms'). basis must say MEASURED or ESTIMATE (prefix PLACEHOLDER in demo data gets a dashed pill).",
+    "dataset.bandwidths_mbps defines the ETA columns; every splits[].eta_by_bandwidth array must have exactly one string per bandwidth, in the same order.",
+    "training_eta.scenarios[] should be S0/S1/S2 (classical / frozen-SSL / partial fine-tune). arithmetic must show the derivation (clips x per-clip time, or epochs x steps); total_display is the human total; basis is MEASURED or ESTIMATE.",
+    "Every factual claim about DAIC-WOZ in free-text fields (labels, splits, AUC anchor) must come from README.md / research/, never from synthetic runs. Demo placeholders are labelled 'PLACEHOLDER' in data_status and per-row basis/note fields."
+  ],
+  "type": "object",
+  "required": ["meta", "hero_numbers", "pipeline_steps", "accuracy", "strategy", "latency", "training_eta", "dataset", "recommended", "risks", "agents"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "description": "Hero + page chrome text. dataset_url is rendered as both link target and link text in three places.",
+      "required": ["title", "subtitle", "date_label", "data_status", "goal", "hero_intro", "dataset_url", "disclaimer", "footer_note"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "description": "Report title; also the <title> and header brand." },
+        "subtitle": { "type": "string", "description": "One-line subtitle under the title (also meta description)." },
+        "date_label": { "type": "string", "description": "Shown next to data_status in the top banner (e.g. '9 Dec 2026 — final integration')." },
+        "data_status": { "type": "string", "description": "Banner honesty label: contains 'PLACEHOLDER' during demo/smoke tests; final value states the integrated-data provenance." },
+        "goal": { "type": "string", "description": "Hero goal text (predict P(PHQ-8>=10) from 5-10s of participant voice...)." },
+        "hero_intro": { "type": "string", "description": "Short paragraph above the key-numbers strip." },
+        "dataset_url": { "type": "string", "description": "Official dataset URL, https://dcapswoz.ict.usc.edu/wwwdaicwoz/" },
+        "disclaimer": { "type": "string", "description": "Footer screening-not-diagnosis disclaimer (always rendered)." },
+        "footer_note": { "type": "string", "description": "Small footer line (generator note / data provenance)." }
+      }
+    },
+    "hero_numbers": {
+      "type": "array",
+      "description": "Key-number slots in the hero strip (4 expected: clip length, latency budget, AUC anchor, split sizes). Rendered in order.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["value", "label", "note"],
+        "additionalProperties": false,
+        "properties": {
+          "value": { "type": "string", "description": "Large display value, e.g. '5-10 s', '~0.65 s', 'AUC 0.578'." },
+          "label": { "type": "string", "description": "Short label under the value." },
+          "note": { "type": "string", "description": "Small supporting note under the label." }
+        }
+      }
+    },
+    "pipeline_steps": {
+      "type": "array",
+      "description": "End-to-end pipeline diagram steps, rendered left-to-right with arrows: download -> slice -> features/embeddings -> heads -> ensemble -> 5-10s inference. 6 expected.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["title", "detail", "tag"],
+        "additionalProperties": false,
+        "properties": {
+          "title": { "type": "string", "description": "Step name, e.g. 'Slice participant turns'." },
+          "detail": { "type": "string", "description": "One-to-two sentence description of the step." },
+          "tag": { "type": "string", "description": "Small pill, e.g. 'no Ellie audio', '5-10 s windows', owning agent." }
+        }
+      }
+    },
+    "accuracy": {
+      "type": "object",
+      "description": "Drives the hand-rolled SVG accuracy-vs-clip-length chart (band + central line + chance/anchor dashed lines) and the data table beneath it. clip_seconds/auc_* arrays must be equal length and non-empty.",
+      "required": ["clip_seconds", "auc_lo", "auc_mid", "auc_hi", "chance_auc", "anchor_auc", "anchor_label", "caption", "footnote", "single_clip_note", "pooled_note", "auc_by_budget", "budget_note"],
+      "additionalProperties": false,
+      "properties": {
+        "clip_seconds": { "type": "array", "description": "Clip lengths in seconds, ascending, e.g. [1,2,5,10,20,30,60].", "items": { "type": "number" }, "minItems": 1 },
+        "auc_lo": { "type": "array", "description": "Low end of the reported AUC range per clip length.", "items": { "type": "number" }, "minItems": 1 },
+        "auc_mid": { "type": "array", "description": "Central AUC estimate per clip length (the plotted line).", "items": { "type": "number" }, "minItems": 1 },
+        "auc_hi": { "type": "array", "description": "High end of the reported AUC range per clip length.", "items": { "type": "number" }, "minItems": 1 },
+        "chance_auc": { "type": "number", "description": "Chance level drawn as a dashed line; normally 0.5." },
+        "anchor_auc": { "type": "number", "description": "Honest literature anchor drawn as a dashed line; 0.578 (best official-split GitHub result)." },
+        "anchor_label": { "type": "string", "description": "Label for the anchor line and the note under the chart table." },
+        "caption": { "type": "string", "description": "Figure caption under the chart." },
+        "footnote": { "type": "string", "description": "Protocol/CI footnote under the accuracy table (seeds, splits, MEASURED vs ESTIMATE)." },
+        "single_clip_note": { "type": "string", "description": "Honest note for a single 5-10s clip claim." },
+        "pooled_note": { "type": "string", "description": "Note for the pooled-windows (participant-level) claim." },
+        "auc_by_budget": {
+          "type": "array",
+          "description": "Participant-level AUC ranges by total audio budget (A2 extrapolation, short_clip_accuracy.md §6). Rendered as range bars + table under the clip-length chart. Expected rows: 1x5s 0.50-0.60, 1x10s 0.53-0.63, 3x10s 0.56-0.66, 10x10s/full 0.55-0.68 (full-interview fetched anchor Sepideh test AUC 0.578).",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["budget", "pooled_seconds_display", "auc_lo", "auc_mid", "auc_hi", "uncertain_band", "basis", "note"],
+            "additionalProperties": false,
+            "properties": {
+              "budget": { "type": "string", "description": "Budget label, e.g. '1 × 5 s', '3 × 10 s pooled', '10 × 10 s / full'." },
+              "pooled_seconds_display": { "type": "string", "description": "Human pooled-audio amount, e.g. '30 s (3 clips)'." },
+              "auc_lo": { "type": "number", "description": "Low end of the participant-level AUC range for this budget." },
+              "auc_mid": { "type": "number", "description": "Central AUC guess (tick on the range bar). Builder requires auc_lo <= auc_mid <= auc_hi." },
+              "auc_hi": { "type": "number", "description": "High end of the participant-level AUC range for this budget." },
+              "uncertain_band": { "type": "string", "description": "Per-tier uncertain band as a display string: 1x5s '[0.28, 0.72]', 1x10s '[0.32, 0.68]', pooled '[0.35, 0.65]' (A2 §5.3 defaults, refit on dev-OOF)." },
+              "basis": { "type": "string", "description": "'A2 extrapolation' for the ranges (never MEASURED); the full-budget row may cite the fetched 0.578 anchor. Demo rows prefix 'PLACEHOLDER DEMO —'." },
+              "note": { "type": "string", "description": "Per-budget caveat (e.g. plateau near ~80 s pooled; dev CI ±0.20)." }
+            }
+          }
+        },
+        "budget_note": { "type": "string", "description": "Footnote under the budget table: extrapolation status, fetched anchor, and the dev n=35 CI ≈ ±0.20 AUC caveat (A2 §6)." }
+      }
+    },
+    "strategy": {
+      "type": "object",
+      "description": "Short-clip accuracy strategy section (A2 §5): window-matched training, frozen mid-layer SSL + classical functionals, >=5 seed ensemble, mean-logit pooling, per-budget calibration, per-tier uncertain bands.",
+      "required": ["intro", "items", "footnote"],
+      "additionalProperties": false,
+      "properties": {
+        "intro": { "type": "string", "description": "Section lede summarising the scheme." },
+        "items": {
+          "type": "array",
+          "description": "Strategy cards in build order: (1) train many participant-only 10s windows stride 5 + random 5s subcrops; (2) frozen WavLM-8/HuBERT-10/wav2vec2-8 + classical functionals; (3) >=5 seed ensemble; (4) mean-logit pooling at inference; (5) per-budget-tier calibration; (6) per-tier uncertain bands (1x5s [0.28,0.72], 1x10s [0.32,0.68], pooled [0.35,0.65]).",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["title", "detail"],
+            "additionalProperties": false,
+            "properties": {
+              "title": { "type": "string", "description": "Card title, e.g. 'Ensemble ≥5 seeds'." },
+              "detail": { "type": "string", "description": "Card detail (what/why, with the A2 §5 reference where useful)." }
+            }
+          }
+        },
+        "footnote": { "type": "string", "description": "Closing note: lever ranking (pooled seconds overall; window-matched SSL within a fixed 10s budget) and pointer to the full protocol." }
+      }
+    },
+    "latency": {
+      "type": "object",
+      "description": "Latency budget table + bar chart. tiers[].latency_ms feeds the bars; latency_display is the table string.",
+      "required": ["tiers", "total_display", "budget_display", "hardware", "footnote"],
+      "additionalProperties": false,
+      "properties": {
+        "tiers": {
+          "type": "array",
+          "description": "Per-stage rows: slice, classical features, SSL embedding, heads, ensemble (order matters).",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["tier", "stage", "latency_ms", "latency_display", "basis", "note"],
+            "additionalProperties": false,
+            "properties": {
+              "tier": { "type": "string", "description": "Stage name shown in bars/table, e.g. 'SSL embedding'." },
+              "stage": { "type": "string", "description": "What the stage does, e.g. 'frozen wav2vec2/HuBERT'." },
+              "latency_ms": { "type": "number", "description": "Milliseconds (number) — drives bar widths. From A3 benchmark_results.json." },
+              "latency_display": { "type": "string", "description": "Human string for the table, e.g. '~420 ms'." },
+              "basis": { "type": "string", "description": "'MEASURED' or 'ESTIMATE' (demo rows use 'PLACEHOLDER ESTIMATE')." },
+              "note": { "type": "string", "description": "Caveat (device, backend, stub vs real model)." }
+            }
+          }
+        },
+        "total_display": { "type": "string", "description": "Human total for one 5-10s clip, e.g. '~0.65 s'. Also the total-row value." },
+        "budget_display": { "type": "string", "description": "Human budget, e.g. '1.0 s'." },
+        "hardware": { "type": "string", "description": "Machine/device the numbers refer to; shown in the total row." },
+        "footnote": { "type": "string", "description": "Benchmark method footnote (synthetic clips / stub models, repetitions, percentiles)." }
+      }
+    },
+    "training_eta": {
+      "type": "object",
+      "description": "Training ETA scenario table (S0/S1/S2). arithmetic must show the derivation; the builder renders it verbatim (escaped).",
+      "required": ["scenarios", "hardware", "intro", "footnote"],
+      "additionalProperties": false,
+      "properties": {
+        "scenarios": {
+          "type": "array",
+          "description": "S0 classical-only, S1 frozen-SSL+heads, S2 partial fine-tune/LoRA. arithmetic = e.g. '214 clips x 3.2 s/clip x 3 seeds'.",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "description", "arithmetic", "total_display", "basis"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "description": "'S0', 'S1', 'S2'." },
+              "name": { "type": "string", "description": "Scenario name, e.g. 'Frozen SSL + heads'." },
+              "description": { "type": "string", "description": "What trains in this scenario." },
+              "arithmetic": { "type": "string", "description": "Shown derivation: clips x per-clip time, or epochs x steps x per-step time. From A4 eta_calculation.json." },
+              "total_display": { "type": "string", "description": "Human total, e.g. '~4 h' or '~24 h'." },
+              "basis": { "type": "string", "description": "'MEASURED' or 'ESTIMATE'." }
+            }
+          }
+        },
+        "hardware": { "type": "string", "description": "GPU/CPU the ETA assumes (caption line)." },
+        "intro": { "type": "string", "description": "Extra sentence appended to the section lede." },
+        "footnote": { "type": "string", "description": "Assumptions footnote (feature caching, dataset size, seed count)." }
+      }
+    },
+    "dataset": {
+      "type": "object",
+      "description": "Dataset download table. eta_by_bandwidth[i] is the ETA at bandwidths_mbps[i]; lengths must match. Source URL comes from meta.dataset_url.",
+      "required": ["bandwidths_mbps", "splits", "access_note", "total_display", "footnote"],
+      "additionalProperties": false,
+      "properties": {
+        "bandwidths_mbps": { "type": "array", "description": "Bandwidth columns in Mbps, e.g. [25,100,400].", "items": { "type": "number" }, "minItems": 1 },
+        "splits": {
+          "type": "array",
+          "description": "Per-split rows (train/dev/test). Sizes and ETAs from A1 dataset_sizes.json (size / bandwidth, decimal GB stated in footnote).",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "participants", "files", "size_display", "eta_by_bandwidth", "note"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "description": "'Train', 'Dev', 'Test'." },
+              "participants": { "type": ["number", "string"], "description": "Participant count (107/35/47 official)." },
+              "files": { "type": ["number", "string"], "description": "File count in the split download." },
+              "size_display": { "type": "string", "description": "Human size, e.g. '~45 GB'. Keep the number's basis (measured listing vs estimate) in note/footnote." },
+              "eta_by_bandwidth": { "type": "array", "description": "One ETA string per bandwidths_mbps entry, same order, e.g. ['~4.0 h','~1.0 h','~15 min'].", "items": { "type": "string" } },
+              "note": { "type": "string", "description": "Per-split caveat (e.g. test has no labels; resumable subset)." }
+            }
+          }
+        },
+        "access_note": { "type": "string", "description": "USC agreement/access-check callout text (no circumvention, train+dev first)." },
+        "total_display": { "type": "string", "description": "Human total size across splits, e.g. '~80 GB'." },
+        "footnote": { "type": "string", "description": "Arithmetic/units footnote (GB definition, overhead factor, source listing date)." }
+      }
+    },
+    "recommended": {
+      "type": "object",
+      "description": "The one-path answer: headline config table + ordered build steps.",
+      "required": ["headline", "intro", "config_rows", "next_steps", "fallback_note"],
+      "additionalProperties": false,
+      "properties": {
+        "headline": { "type": "string", "description": "One-sentence recommendation in the callout, e.g. 'Classical first, frozen-SSL second, fine-tune only on evidence.'" },
+        "intro": { "type": "string", "description": "Section lede." },
+        "config_rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["item", "choice", "why"],
+            "additionalProperties": false,
+            "properties": {
+              "item": { "type": "string", "description": "Decision point, e.g. 'First model'." },
+              "choice": { "type": "string", "description": "The chosen option." },
+              "why": { "type": "string", "description": "Evidence-based reason." }
+            }
+          }
+        },
+        "next_steps": { "type": "array", "description": "Ordered build steps (rendered as <ol>).", "items": { "type": "string" }, "minItems": 1 },
+        "fallback_note": { "type": "string", "description": "Fallback/degrade note (e.g. CPU-only path, missing ASR)." }
+      }
+    },
+    "risks": {
+      "type": "object",
+      "description": "Honest-limits cards. Must cover at least: test CSV unlabeled; AUC anchor 0.578 vs leakage-inflated claims; PHQ-8 2-week construct vs 5s clip (~10 words); dev n=35 CI ≈ ±0.20 AUC; plateau after ~80s pooled speech (Lin 2026); Chen/Lin MDD-cohort numbers NOT transferable to DAIC PHQ-8 screening.",
+      "required": ["items"],
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["title", "detail", "tag"],
+            "additionalProperties": false,
+            "properties": {
+              "title": { "type": "string", "description": "Short risk title." },
+              "detail": { "type": "string", "description": "What it means for any number in this report." },
+              "tag": { "type": "string", "description": "Pill label, e.g. 'Evidence limit', 'Construct limit'." }
+            }
+          }
+        }
+      }
+    },
+    "agents": {
+      "type": "object",
+      "description": "Round-2 agent map table (A1 data, A2 accuracy, A3 latency, A4 ETA, A5 shell, orchestrator integration).",
+      "required": ["intro", "rows"],
+      "additionalProperties": false,
+      "properties": {
+        "intro": { "type": "string", "description": "Section lede." },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["agent", "domain", "owns"],
+            "additionalProperties": false,
+            "properties": {
+              "agent": { "type": "string", "description": "'A1'..'A5' or 'Orchestrator'." },
+              "domain": { "type": "string", "description": "Workstream name." },
+              "owns": { "type": "string", "description": "Files/deliverables owned (from CONTRACT2.md)." }
+            }
+          }
+        }
+      }
+    }
+  }
+}

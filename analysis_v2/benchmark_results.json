@@ -1,0 +1,1885 @@
+{
+  "schema": "bench_inference_v2_results_v1",
+  "note": "Raw Round-2 latency numbers. MEASURED = timed on this box (synthetic clips / random-weight stubs where labelled); ESTIMATE = derived/published, see per-entry labels. Random-weight SSL timing transfers (same shapes), outputs meaningless.",
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU 8188 MiB",
+    "machine_note": "shared box; parallel Round-2 agents may load CPU (see per-env loadavg); medians over interleaved rounds"
+  },
+  "envs": {
+    "conda_py313_sklearn": {
+      "metadata": {
+        "env_label": "conda_py313_sklearn",
+        "executable": "/home/parshu/miniconda3/bin/python",
+        "python": "3.13.13",
+        "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+        "cpu_count": 22,
+        "loadavg_start": [
+          5.88720703125,
+          4.9404296875,
+          3.88818359375
+        ],
+        "loadavg_end": [
+          8.72802734375,
+          5.6142578125,
+          4.1259765625
+        ],
+        "numpy": "2.5.1",
+        "scikit_learn": "1.9.0",
+        "librosa_available": false,
+        "librosa": null,
+        "extract_features_backend_detected": "numpy_fallback",
+        "torch": null,
+        "torch_cuda_available": false,
+        "gpu": null,
+        "torch_num_threads": null,
+        "transformers": null,
+        "onnxruntime": "1.27.0",
+        "runs_setting": 9,
+        "warmup_setting": 2,
+        "timing_method": "interleaved round-robin rounds; perf_counter; cuda.synchronize() before/after each timed call; median reported (std = sample stdev across rounds)",
+        "synthetic_wavs": {
+          "5s": {
+            "path": "/tmp/opencode/a3_bench_hxynddlr/synth_5s_220hz.wav",
+            "generator": "audio_features.make_synthetic_wav 220Hz tone_sec=0.8 pause_sec=0.3",
+            "sr": 16000,
+            "samples": 80000
+          },
+          "10s": {
+            "path": "/tmp/opencode/a3_bench_hxynddlr/synth_10s_220hz.wav",
+            "generator": "audio_features.make_synthetic_wav 220Hz tone_sec=0.8 pause_sec=0.3",
+            "sr": 16000,
+            "samples": 160000
+          }
+        },
+        "classical_joblib_bytes": 46291,
+        "wav2vec2_random_weight": {},
+        "timestamp_utc": "2026-12-09T18:10:01.520232+00:00",
+        "disclaimer": "Research screening only \u2014 not medical diagnosis."
+      },
+      "tasks": {
+        "extract_features_agent2_5s": {
+          "median_ms": 31.943480018526316,
+          "mean_ms": 35.10532744823851,
+          "std_ms": 11.455425335838383,
+          "min_ms": 23.13951897667721,
+          "max_ms": 58.67199299973436,
+          "n": 9,
+          "runs_ms": [
+            31.1408,
+            38.2505,
+            23.1395,
+            26.1508,
+            38.9497,
+            44.2796,
+            23.4216,
+            31.9435,
+            58.672
+          ],
+          "rtf_median": 0.006388696003705263,
+          "label": "MEASURED"
+        },
+        "load_wav_stdlib_5s": {
+          "median_ms": 0.29529602034017444,
+          "mean_ms": 0.6662693340331316,
+          "std_ms": 1.0548624385757936,
+          "min_ms": 0.24565999046899378,
+          "max_ms": 3.471361007541418,
+          "n": 9,
+          "runs_ms": [
+            0.2953,
+            0.2703,
+            0.3258,
+            0.2661,
+            0.2929,
+            3.4714,
+            0.2457,
+            0.315,
+            0.514
+          ],
+          "rtf_median": 5.905920406803489e-05,
+          "label": "MEASURED"
+        },
+        "_features_numpy_direct_5s": {
+          "median_ms": 32.74919599061832,
+          "mean_ms": 34.29546788942793,
+          "std_ms": 12.324166168754171,
+          "min_ms": 23.025289992801845,
+          "max_ms": 61.21787600568496,
+          "n": 9,
+          "runs_ms": [
+            32.7492,
+            61.2179,
+            23.0253,
+            38.0983,
+            23.1728,
+            43.6393,
+            23.7947,
+            29.3289,
+            33.6329
+          ],
+          "rtf_median": 0.006549839198123663,
+          "label": "MEASURED"
+        },
+        "extract_features_agent2_10s": {
+          "median_ms": 65.5276300094556,
+          "mean_ms": 70.56775400027011,
+          "std_ms": 18.939860477533394,
+          "min_ms": 49.16379798669368,
+          "max_ms": 100.60228200745769,
+          "n": 9,
+          "runs_ms": [
+            65.5276,
+            100.6023,
+            49.1638,
+            89.6414,
+            53.35,
+            76.9261,
+            49.741,
+            62.6489,
+            87.5087
+          ],
+          "rtf_median": 0.006552763000945561,
+          "label": "MEASURED"
+        },
+        "load_wav_stdlib_10s": {
+          "median_ms": 0.5090199992991984,
+          "mean_ms": 0.4928656659709911,
+          "std_ms": 0.18183482814802657,
+          "min_ms": 0.2652129915077239,
+          "max_ms": 0.7126209966372699,
+          "n": 9,
+          "runs_ms": [
+            0.4277,
+            0.7098,
+            0.2652,
+            0.7126,
+            0.2819,
+            0.5789,
+            0.3017,
+            0.509,
+            0.6489
+          ],
+          "rtf_median": 5.0901999929919836e-05,
+          "label": "MEASURED"
+        },
+        "_features_numpy_direct_10s": {
+          "median_ms": 78.00339098321274,
+          "mean_ms": 76.8015242226991,
+          "std_ms": 18.927431172353472,
+          "min_ms": 52.76442499598488,
+          "max_ms": 109.93698702077381,
+          "n": 9,
+          "runs_ms": [
+            72.4047,
+            109.937,
+            78.0034,
+            86.9495,
+            52.7644,
+            80.0059,
+            53.4273,
+            63.0275,
+            94.694
+          ],
+          "rtf_median": 0.007800339098321274,
+          "label": "MEASURED"
+        },
+        "classical_predict_cached_5s": {
+          "median_ms": 41.81566700572148,
+          "mean_ms": 43.16751044502275,
+          "std_ms": 9.080377736975581,
+          "min_ms": 32.88292299839668,
+          "max_ms": 59.40361798275262,
+          "n": 9,
+          "runs_ms": [
+            41.8157,
+            55.6102,
+            38.5915,
+            59.4036,
+            32.8829,
+            42.3616,
+            33.6152,
+            39.069,
+            45.1577
+          ],
+          "rtf_median": 0.008363133401144297,
+          "label": "MEASURED"
+        },
+        "classical_predict_modelpath_reload_5s": {
+          "median_ms": 36.85518598649651,
+          "mean_ms": 36.66003221749432,
+          "std_ms": 6.178850142546509,
+          "min_ms": 26.507274014875293,
+          "max_ms": 49.310577975120395,
+          "n": 9,
+          "runs_ms": [
+            49.3106,
+            38.9497,
+            31.8801,
+            38.7433,
+            26.5073,
+            37.3015,
+            33.5923,
+            36.8552,
+            36.8004
+          ],
+          "rtf_median": 0.0073710371972993015,
+          "label": "MEASURED"
+        },
+        "predictor_predict_5s": {
+          "median_ms": 109.18451100587845,
+          "mean_ms": 124.56428822608561,
+          "std_ms": 35.43025841534411,
+          "min_ms": 79.33401098125614,
+          "max_ms": 184.4447760086041,
+          "n": 9,
+          "runs_ms": [
+            108.3456,
+            139.5188,
+            109.1845,
+            184.4448,
+            162.3159,
+            106.0544,
+            79.334,
+            145.6993,
+            86.1812
+          ],
+          "rtf_median": 0.02183690220117569,
+          "label": "MEASURED"
+        },
+        "predictor_extract_simple_5s": {
+          "median_ms": 4.032892000395805,
+          "mean_ms": 3.866535779606137,
+          "std_ms": 1.194926486649061,
+          "min_ms": 2.117915020789951,
+          "max_ms": 5.728811986045912,
+          "n": 9,
+          "runs_ms": [
+            3.1198,
+            4.2126,
+            5.324,
+            2.1179,
+            3.1739,
+            4.3753,
+            4.0329,
+            5.7288,
+            2.7136
+          ],
+          "rtf_median": 0.000806578400079161,
+          "label": "MEASURED"
+        },
+        "deep_heuristic_predict_5s": {
+          "median_ms": 20.204617001581937,
+          "mean_ms": 19.484569331527585,
+          "std_ms": 7.802309944542833,
+          "min_ms": 8.953177981311455,
+          "max_ms": 34.19828799087554,
+          "n": 9,
+          "runs_ms": [
+            23.211,
+            20.2046,
+            23.1227,
+            17.2512,
+            34.1983,
+            8.9532,
+            10.0121,
+            23.5104,
+            14.8976
+          ],
+          "rtf_median": 0.004040923400316388,
+          "label": "MEASURED"
+        },
+        "classical_predict_cached_10s": {
+          "median_ms": 82.97722498537041,
+          "mean_ms": 86.42720755435423,
+          "std_ms": 20.993312629198634,
+          "min_ms": 60.80946000292897,
+          "max_ms": 128.12880700221285,
+          "n": 9,
+          "runs_ms": [
+            112.2978,
+            85.1695,
+            128.1288,
+            74.2721,
+            60.8095,
+            85.7757,
+            73.5529,
+            82.9772,
+            74.8613
+          ],
+          "rtf_median": 0.008297722498537042,
+          "label": "MEASURED"
+        },
+        "classical_predict_modelpath_reload_10s": {
+          "median_ms": 82.11729201138951,
+          "mean_ms": 87.25241677732103,
+          "std_ms": 18.083793396565266,
+          "min_ms": 68.54655599454418,
+          "max_ms": 124.11511698155664,
+          "n": 9,
+          "runs_ms": [
+            82.1173,
+            100.671,
+            85.6416,
+            68.5466,
+            100.8958,
+            77.8689,
+            71.9616,
+            73.4539,
+            124.1151
+          ],
+          "rtf_median": 0.00821172920113895,
+          "label": "MEASURED"
+        },
+        "predictor_predict_10s": {
+          "median_ms": 173.64969599293545,
+          "mean_ms": 180.21909733134737,
+          "std_ms": 34.55577573101437,
+          "min_ms": 137.24527301383205,
+          "max_ms": 257.18480299110524,
+          "n": 9,
+          "runs_ms": [
+            149.9948,
+            257.1848,
+            177.0813,
+            173.6497,
+            186.868,
+            171.4684,
+            166.0365,
+            202.4431,
+            137.2453
+          ],
+          "rtf_median": 0.017364969599293546,
+          "label": "MEASURED"
+        },
+        "predictor_extract_simple_10s": {
+          "median_ms": 7.539115991676226,
+          "mean_ms": 7.998365776277044,
+          "std_ms": 2.4846111104856385,
+          "min_ms": 5.060692987171933,
+          "max_ms": 11.541693995241076,
+          "n": 9,
+          "runs_ms": [
+            7.5391,
+            5.0607,
+            6.4406,
+            11.5417,
+            8.3494,
+            11.4649,
+            9.9435,
+            5.5291,
+            6.1163
+          ],
+          "rtf_median": 0.0007539115991676226,
+          "label": "MEASURED"
+        },
+        "deep_heuristic_predict_10s": {
+          "median_ms": 22.257956996327266,
+          "mean_ms": 22.755353339663188,
+          "std_ms": 7.107170465142756,
+          "min_ms": 10.218249022727832,
+          "max_ms": 32.23833002266474,
+          "n": 9,
+          "runs_ms": [
+            10.2182,
+            16.7276,
+            32.2383,
+            22.258,
+            25.574,
+            30.2641,
+            17.9202,
+            28.2882,
+            21.3095
+          ],
+          "rtf_median": 0.002225795699632727,
+          "label": "MEASURED"
+        },
+        "predictor_predict_with_transcript_5s": {
+          "median_ms": 109.82635599793866,
+          "mean_ms": 117.08922977817969,
+          "std_ms": 36.98232599587643,
+          "min_ms": 57.24385901703499,
+          "max_ms": 171.57731798943132,
+          "n": 9,
+          "runs_ms": [
+            92.4326,
+            57.2439,
+            171.5773,
+            109.8264,
+            103.8016,
+            168.3594,
+            92.6982,
+            133.9224,
+            123.9414
+          ],
+          "rtf_median": 0.021965271199587733,
+          "label": "MEASURED"
+        },
+        "joblib_load_classical": {
+          "median_ms": 1.4969909971114248,
+          "mean_ms": 1.7294787750062015,
+          "std_ms": 0.6025198510039956,
+          "min_ms": 1.0194859933108091,
+          "max_ms": 2.7109399961773306,
+          "n": 9,
+          "runs_ms": [
+            1.2682,
+            1.2767,
+            1.0195,
+            1.3515,
+            2.0974,
+            1.7879,
+            1.497,
+            2.7109,
+            2.5562
+          ],
+          "rtf_median": null,
+          "label": "MEASURED"
+        },
+        "classical_head_only_preloaded": {
+          "median_ms": 2.1026180183980614,
+          "mean_ms": 2.4170157784182162,
+          "std_ms": 1.1102811981822227,
+          "min_ms": 1.3101919903419912,
+          "max_ms": 4.60717297391966,
+          "n": 9,
+          "runs_ms": [
+            1.8037,
+            1.6038,
+            1.3102,
+            1.5488,
+            3.7362,
+            2.2135,
+            2.1026,
+            4.6072,
+            2.8271
+          ],
+          "rtf_median": null,
+          "label": "MEASURED"
+        },
+        "log_mel_numpy_incl_load_5s": {
+          "median_ms": 15.605314983986318,
+          "mean_ms": 14.739188886273446,
+          "std_ms": 5.009085306691575,
+          "min_ms": 6.391106988303363,
+          "max_ms": 22.115557017968968,
+          "n": 9,
+          "runs_ms": [
+            15.6053,
+            6.3911,
+            22.1156,
+            8.4296,
+            15.8895,
+            12.592,
+            17.3701,
+            19.5567,
+            14.7028
+          ],
+          "rtf_median": 0.0031210629967972636,
+          "label": "MEASURED"
+        },
+        "load_wav_mono_deep_5s": {
+          "median_ms": 0.22892799461260438,
+          "mean_ms": 0.2444962188342793,
+          "std_ms": 0.1277802863463606,
+          "min_ms": 0.14435299090109766,
+          "max_ms": 0.5558919801842421,
+          "n": 9,
+          "runs_ms": [
+            0.1524,
+            0.1444,
+            0.2296,
+            0.1993,
+            0.5559,
+            0.152,
+            0.2312,
+            0.3069,
+            0.2289
+          ],
+          "rtf_median": 4.5785598922520875e-05,
+          "label": "MEASURED"
+        },
+        "log_mel_numpy_incl_load_10s": {
+          "median_ms": 19.908925984054804,
+          "mean_ms": 19.75606799694813,
+          "std_ms": 8.703151919518517,
+          "min_ms": 8.893927006283775,
+          "max_ms": 39.94882898405194,
+          "n": 9,
+          "runs_ms": [
+            19.9089,
+            11.4518,
+            20.8748,
+            39.9488,
+            20.2519,
+            8.8939,
+            20.9856,
+            17.4813,
+            18.0077
+          ],
+          "rtf_median": 0.0019908925984054803,
+          "label": "MEASURED"
+        },
+        "load_wav_mono_deep_10s": {
+          "median_ms": 0.3673089959193021,
+          "mean_ms": 0.3722891140367008,
+          "std_ms": 0.13596052351204702,
+          "min_ms": 0.21340101375244558,
+          "max_ms": 0.5840899830218405,
+          "n": 9,
+          "runs_ms": [
+            0.3222,
+            0.2275,
+            0.3673,
+            0.2291,
+            0.4895,
+            0.2134,
+            0.4085,
+            0.5841,
+            0.5091
+          ],
+          "rtf_median": 3.673089959193021e-05,
+          "label": "MEASURED"
+        },
+        "text_lexicon_5s_equiv": {
+          "median_ms": 0.060839985962957144,
+          "mean_ms": 0.06262454876883163,
+          "std_ms": 0.020688780590540898,
+          "min_ms": 0.04281199653632939,
+          "max_ms": 0.098307995358482,
+          "n": 9,
+          "runs_ms": [
+            0.0452,
+            0.0428,
+            0.0685,
+            0.0453,
+            0.0719,
+            0.0428,
+            0.0608,
+            0.0983,
+            0.0879
+          ],
+          "rtf_median": 1.2167997192591429e-05,
+          "label": "MEASURED"
+        },
+        "text_lexicon_10s_equiv": {
+          "median_ms": 0.026016990887001157,
+          "mean_ms": 0.02830433206529253,
+          "std_ms": 0.006789268880018093,
+          "min_ms": 0.021081999875605106,
+          "max_ms": 0.04022801294922829,
+          "n": 9,
+          "runs_ms": [
+            0.0246,
+            0.0211,
+            0.026,
+            0.0227,
+            0.0345,
+            0.0216,
+            0.0294,
+            0.0402,
+            0.0346
+          ],
+          "rtf_median": 2.6016990887001156e-06,
+          "label": "MEASURED"
+        },
+        "text_transcript_doc_10utts": {
+          "median_ms": 0.1687949988991022,
+          "mean_ms": 0.16931144313679802,
+          "std_ms": 0.036596464916893265,
+          "min_ms": 0.12166600208729506,
+          "max_ms": 0.23439497454091907,
+          "n": 9,
+          "runs_ms": [
+            0.1459,
+            0.1217,
+            0.1485,
+            0.1287,
+            0.1969,
+            0.1901,
+            0.1688,
+            0.2344,
+            0.1888
+          ],
+          "rtf_median": 1.687949988991022e-05,
+          "label": "MEASURED"
+        }
+      },
+      "cache_probe": {
+        "label": "MEASURED (load-counter probe, n=3 per path)",
+        "classical_module_no_model_path": {
+          "loads_in_3_calls": 1,
+          "median_ms": 32.916964002652094,
+          "runs_ms": [
+            61.099,
+            32.917,
+            28.822
+          ]
+        },
+        "classical_module_with_model_path": {
+          "loads_in_3_calls": 3,
+          "median_ms": 39.1836240014527,
+          "runs_ms": [
+            33.046,
+            40.15,
+            39.184
+          ]
+        },
+        "predictor_predict_audio": {
+          "loads_in_3_calls": 3,
+          "median_ms": 93.41919899452478,
+          "runs_ms": [
+            168.529,
+            79.619,
+            93.419
+          ]
+        },
+        "model_cache_size_after": 1,
+        "cache_key": "(path, mtime, size) in classical._load_default_classifier; bypassed when model_path is passed (DepressionClassifier.load direct)"
+      },
+      "cold_start": {
+        "cold_import_predictor": {
+          "median_ms": 140.87531599216163,
+          "mean_ms": 145.6002809961016,
+          "std_ms": 23.22731147757145,
+          "min_ms": 125.0987300009001,
+          "max_ms": 170.82679699524306,
+          "n": 3,
+          "runs_ms": [
+            170.8268,
+            140.8753,
+            125.0987
+          ],
+          "rtf_median": null,
+          "label": "MEASURED",
+          "note": "subprocess: interpreter startup + import + snippet, cwd=project root"
+        }
+      },
+      "unavailable": [
+        {
+          "task": "_features_librosa_direct_5s/10s",
+          "reason": "librosa not installed in this env; extract_features uses the numpy fallback backend (LIBROSA_AVAILABLE=False)"
+        },
+        {
+          "task": "melcnn_forward_* / wav2vec2_rw_*",
+          "reason": "torch not installed in this env (see system torch env)"
+        }
+      ]
+    },
+    "system_py312_torch": {
+      "metadata": {
+        "env_label": "system_py312_torch",
+        "executable": "/usr/bin/python3",
+        "python": "3.12.3",
+        "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+        "cpu_count": 22,
+        "loadavg_start": [
+          5.06396484375,
+          6.34619140625,
+          4.79541015625
+        ],
+        "loadavg_end": [
+          9.75146484375,
+          7.59228515625,
+          5.328125
+        ],
+        "numpy": "2.4.4",
+        "scikit_learn": "1.9.0",
+        "librosa_available": false,
+        "librosa": null,
+        "extract_features_backend_detected": "numpy_fallback",
+        "torch": "2.7.1+cu118",
+        "torch_cuda_available": true,
+        "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "torch_num_threads": 16,
+        "transformers": "5.13.1",
+        "onnxruntime": "1.27.0",
+        "runs_setting": 9,
+        "warmup_setting": 2,
+        "timing_method": "numpy/sklearn/text tasks: interleaved round-robin rounds; torch tasks: sequential steady-state back-to-back (>=3 warmup) under torch.inference_mode (avoids numpy->torch OpenMP thread-pool penalty contaminating compute timing; the contended interleaved MelCNN-CPU value is reported separately); perf_counter; cuda.synchronize() before/after each timed call; median reported (std = sample stdev across rounds)",
+        "synthetic_wavs": {
+          "5s": {
+            "path": "/tmp/opencode/a3_bench_hfnix570/synth_5s_220hz.wav",
+            "generator": "audio_features.make_synthetic_wav 220Hz tone_sec=0.8 pause_sec=0.3",
+            "sr": 16000,
+            "samples": 80000
+          },
+          "10s": {
+            "path": "/tmp/opencode/a3_bench_hfnix570/synth_10s_220hz.wav",
+            "generator": "audio_features.make_synthetic_wav 220Hz tone_sec=0.8 pause_sec=0.3",
+            "sr": 16000,
+            "samples": 160000
+          }
+        },
+        "classical_joblib_bytes": 46291,
+        "wav2vec2_random_weight": {
+          "config": "facebook/wav2vec2-base architecture from public config (hidden 768, 12 layers, 12 heads, conv stride product 320)",
+          "params_M": 94.4,
+          "random_init": true,
+          "weights_downloaded": false,
+          "output_frames": {
+            "5s": 249,
+            "10s": 499
+          },
+          "note": "timing only; activations meaningless (random weights)"
+        },
+        "timestamp_utc": "2026-12-09T18:14:17.394005+00:00",
+        "disclaimer": "Research screening only \u2014 not medical diagnosis."
+      },
+      "tasks": {
+        "extract_features_agent2_5s": {
+          "median_ms": 32.94236701913178,
+          "mean_ms": 34.97119000207426,
+          "std_ms": 6.7722992166838925,
+          "min_ms": 26.835953001864254,
+          "max_ms": 48.60520499642007,
+          "n": 9,
+          "runs_ms": [
+            36.6921,
+            29.635,
+            48.6052,
+            32.9424,
+            26.836,
+            38.5761,
+            32.7152,
+            39.8686,
+            28.8702
+          ],
+          "rtf_median": 0.006588473403826356,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "load_wav_stdlib_5s": {
+          "median_ms": 0.30199799221009016,
+          "mean_ms": 0.3357075491092271,
+          "std_ms": 0.10516652856929502,
+          "min_ms": 0.22891498520039022,
+          "max_ms": 0.5607619823422283,
+          "n": 9,
+          "runs_ms": [
+            0.2676,
+            0.3235,
+            0.3847,
+            0.2289,
+            0.2357,
+            0.5608,
+            0.2998,
+            0.4183,
+            0.302
+          ],
+          "rtf_median": 6.039959844201803e-05,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "_features_numpy_direct_5s": {
+          "median_ms": 25.50005100783892,
+          "mean_ms": 24.66403988849682,
+          "std_ms": 3.7508922084928433,
+          "min_ms": 17.865829984657466,
+          "max_ms": 29.314057988813147,
+          "n": 9,
+          "runs_ms": [
+            25.7555,
+            24.0235,
+            29.3141,
+            17.8658,
+            26.8063,
+            25.5001,
+            23.3819,
+            28.9179,
+            20.4113
+          ],
+          "rtf_median": 0.005100010201567784,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "extract_features_agent2_10s": {
+          "median_ms": 68.98410498979501,
+          "mean_ms": 70.85867522336129,
+          "std_ms": 25.967405083308776,
+          "min_ms": 42.57091600447893,
+          "max_ms": 111.95754999062046,
+          "n": 9,
+          "runs_ms": [
+            42.5709,
+            94.2102,
+            68.9841,
+            111.9575,
+            70.1989,
+            42.7933,
+            99.7479,
+            62.0042,
+            45.261
+          ],
+          "rtf_median": 0.006898410498979502,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "load_wav_stdlib_10s": {
+          "median_ms": 0.34017200232483447,
+          "mean_ms": 0.3906326601281762,
+          "std_ms": 0.10072557725754325,
+          "min_ms": 0.28627098072320223,
+          "max_ms": 0.5520549893844873,
+          "n": 9,
+          "runs_ms": [
+            0.3402,
+            0.3389,
+            0.505,
+            0.3435,
+            0.2863,
+            0.319,
+            0.5521,
+            0.5085,
+            0.3223
+          ],
+          "rtf_median": 3.401720023248345e-05,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "_features_numpy_direct_10s": {
+          "median_ms": 56.744686007732525,
+          "mean_ms": 53.65497444290668,
+          "std_ms": 8.456493714317721,
+          "min_ms": 43.2385339809116,
+          "max_ms": 68.72577799367718,
+          "n": 9,
+          "runs_ms": [
+            47.4879,
+            57.2922,
+            68.7258,
+            60.4868,
+            45.6834,
+            43.2385,
+            56.9628,
+            56.7447,
+            46.2727
+          ],
+          "rtf_median": 0.0056744686007732525,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "classical_predict_cached_5s": {
+          "median_ms": 30.167387012625113,
+          "mean_ms": 32.627126547999474,
+          "std_ms": 7.650687636266489,
+          "min_ms": 22.86726699094288,
+          "max_ms": 48.307886987458915,
+          "n": 9,
+          "runs_ms": [
+            29.3298,
+            30.5003,
+            48.3079,
+            30.1674,
+            22.8673,
+            28.2798,
+            39.065,
+            37.3238,
+            27.8028
+          ],
+          "rtf_median": 0.006033477402525023,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "classical_predict_modelpath_reload_5s": {
+          "median_ms": 34.56684300908819,
+          "mean_ms": 36.88162078227227,
+          "std_ms": 7.341146741925871,
+          "min_ms": 29.09017601632513,
+          "max_ms": 53.6302600230556,
+          "n": 9,
+          "runs_ms": [
+            34.4106,
+            34.3036,
+            36.8936,
+            34.5668,
+            41.3547,
+            29.0902,
+            53.6303,
+            37.9244,
+            29.7605
+          ],
+          "rtf_median": 0.006913368601817638,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "predictor_predict_5s": {
+          "median_ms": 84.893331018975,
+          "mean_ms": 90.04409245163616,
+          "std_ms": 17.705116439410336,
+          "min_ms": 66.65063599939458,
+          "max_ms": 123.53761200211011,
+          "n": 9,
+          "runs_ms": [
+            84.8933,
+            83.7669,
+            78.4609,
+            108.9518,
+            87.7144,
+            76.6144,
+            123.5376,
+            99.8068,
+            66.6506
+          ],
+          "rtf_median": 0.016978666203795,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "predictor_extract_simple_5s": {
+          "median_ms": 4.10395598737523,
+          "mean_ms": 3.6813555505230195,
+          "std_ms": 0.914634029311197,
+          "min_ms": 2.515052998205647,
+          "max_ms": 4.641025996534154,
+          "n": 9,
+          "runs_ms": [
+            2.9354,
+            4.6136,
+            4.468,
+            4.641,
+            2.8371,
+            2.6675,
+            4.104,
+            4.3505,
+            2.5151
+          ],
+          "rtf_median": 0.0008207911974750459,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "deep_heuristic_predict_5s": {
+          "median_ms": 14.228070998797193,
+          "mean_ms": 14.631059997352875,
+          "std_ms": 2.388757586691665,
+          "min_ms": 11.979353002971038,
+          "max_ms": 18.93964401097037,
+          "n": 9,
+          "runs_ms": [
+            16.5753,
+            12.0817,
+            12.8348,
+            18.9396,
+            14.7425,
+            13.4408,
+            14.2281,
+            16.8574,
+            11.9794
+          ],
+          "rtf_median": 0.002845614199759439,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "classical_predict_cached_10s": {
+          "median_ms": 77.60480500292033,
+          "mean_ms": 80.76124556504914,
+          "std_ms": 21.843534768282765,
+          "min_ms": 60.15499500790611,
+          "max_ms": 133.4112360200379,
+          "n": 9,
+          "runs_ms": [
+            67.1386,
+            80.9017,
+            64.466,
+            80.1183,
+            90.4103,
+            60.155,
+            133.4112,
+            72.6453,
+            77.6048
+          ],
+          "rtf_median": 0.007760480500292033,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "classical_predict_modelpath_reload_10s": {
+          "median_ms": 82.09165997686796,
+          "mean_ms": 89.0576144382875,
+          "std_ms": 22.79899832133015,
+          "min_ms": 65.56198999169283,
+          "max_ms": 132.18329098890536,
+          "n": 9,
+          "runs_ms": [
+            81.0998,
+            118.1121,
+            66.0267,
+            65.562,
+            82.0917,
+            73.5053,
+            132.1833,
+            93.2779,
+            89.6598
+          ],
+          "rtf_median": 0.008209165997686795,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "predictor_predict_10s": {
+          "median_ms": 141.15152900922112,
+          "mean_ms": 152.91693700257585,
+          "std_ms": 37.51667633627663,
+          "min_ms": 124.72063500899822,
+          "max_ms": 248.86695700115524,
+          "n": 9,
+          "runs_ms": [
+            148.9667,
+            139.6732,
+            141.1515,
+            142.3485,
+            124.7206,
+            137.4429,
+            248.867,
+            162.3002,
+            130.7818
+          ],
+          "rtf_median": 0.014115152900922112,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "predictor_extract_simple_10s": {
+          "median_ms": 8.478534989990294,
+          "mean_ms": 9.44408077500864,
+          "std_ms": 4.648232471100453,
+          "min_ms": 4.913305019726977,
+          "max_ms": 17.800105997594073,
+          "n": 9,
+          "runs_ms": [
+            8.4785,
+            6.0148,
+            11.0389,
+            15.6582,
+            4.9807,
+            4.9133,
+            9.6167,
+            6.4954,
+            17.8001
+          ],
+          "rtf_median": 0.0008478534989990294,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "deep_heuristic_predict_10s": {
+          "median_ms": 20.982942020054907,
+          "mean_ms": 21.490164224006648,
+          "std_ms": 6.144589563571953,
+          "min_ms": 11.17383100790903,
+          "max_ms": 33.133113000076264,
+          "n": 9,
+          "runs_ms": [
+            18.418,
+            22.9583,
+            21.8395,
+            27.1108,
+            11.1738,
+            17.6618,
+            20.1332,
+            20.9829,
+            33.1331
+          ],
+          "rtf_median": 0.0020982942020054906,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "predictor_predict_with_transcript_5s": {
+          "median_ms": 96.20174000156112,
+          "mean_ms": 102.84319800040167,
+          "std_ms": 26.21507683536467,
+          "min_ms": 70.01612798194401,
+          "max_ms": 145.56935097789392,
+          "n": 9,
+          "runs_ms": [
+            96.2017,
+            145.5694,
+            75.7323,
+            94.1342,
+            70.0161,
+            113.0195,
+            83.9032,
+            138.0586,
+            108.9537
+          ],
+          "rtf_median": 0.019240348000312223,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "joblib_load_classical": {
+          "median_ms": 1.3076220056973398,
+          "mean_ms": 1.3738877799672384,
+          "std_ms": 0.24618118143863674,
+          "min_ms": 1.1264049971941859,
+          "max_ms": 1.8396669765934348,
+          "n": 9,
+          "runs_ms": [
+            1.8397,
+            1.3076,
+            1.6298,
+            1.1573,
+            1.1425,
+            1.2957,
+            1.3253,
+            1.5407,
+            1.1264
+          ],
+          "rtf_median": null,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "classical_head_only_preloaded": {
+          "median_ms": 1.9520600035320967,
+          "mean_ms": 1.9669238859528884,
+          "std_ms": 0.2731788272180722,
+          "min_ms": 1.5712689782958478,
+          "max_ms": 2.4281770165544003,
+          "n": 9,
+          "runs_ms": [
+            2.4282,
+            2.0274,
+            2.2317,
+            1.5713,
+            2.1473,
+            1.6754,
+            1.8586,
+            1.9521,
+            1.8104
+          ],
+          "rtf_median": null,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "log_mel_numpy_incl_load_5s": {
+          "median_ms": 15.499303990509361,
+          "mean_ms": 16.051320999395102,
+          "std_ms": 4.654550880412038,
+          "min_ms": 8.440347999567166,
+          "max_ms": 23.211906984215602,
+          "n": 9,
+          "runs_ms": [
+            20.5634,
+            13.0541,
+            20.6186,
+            16.1734,
+            15.4993,
+            13.6334,
+            8.4403,
+            13.2674,
+            23.2119
+          ],
+          "rtf_median": 0.003099860798101872,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "load_wav_mono_deep_5s": {
+          "median_ms": 0.2390800218563527,
+          "mean_ms": 0.22587355407368806,
+          "std_ms": 0.04495582599998509,
+          "min_ms": 0.1761239836923778,
+          "max_ms": 0.2908999740611762,
+          "n": 9,
+          "runs_ms": [
+            0.1855,
+            0.2449,
+            0.2909,
+            0.2525,
+            0.1815,
+            0.2391,
+            0.1761,
+            0.1834,
+            0.2789
+          ],
+          "rtf_median": 4.7816004371270535e-05,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "log_mel_numpy_incl_load_10s": {
+          "median_ms": 17.211942991707474,
+          "mean_ms": 17.633722555021652,
+          "std_ms": 5.944033483650734,
+          "min_ms": 6.925382011104375,
+          "max_ms": 27.859351015649736,
+          "n": 9,
+          "runs_ms": [
+            21.7889,
+            17.2119,
+            16.867,
+            18.7917,
+            6.9254,
+            20.9019,
+            12.0001,
+            16.3572,
+            27.8594
+          ],
+          "rtf_median": 0.0017211942991707473,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "load_wav_mono_deep_10s": {
+          "median_ms": 0.35307000507600605,
+          "mean_ms": 0.3917703353282478,
+          "std_ms": 0.1461768466751506,
+          "min_ms": 0.25299101253040135,
+          "max_ms": 0.7199110114015639,
+          "n": 9,
+          "runs_ms": [
+            0.253,
+            0.7199,
+            0.458,
+            0.2636,
+            0.2853,
+            0.4284,
+            0.3531,
+            0.3158,
+            0.4488
+          ],
+          "rtf_median": 3.530700050760061e-05,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "text_lexicon_5s_equiv": {
+          "median_ms": 0.06657498306594789,
+          "mean_ms": 0.07454255440582831,
+          "std_ms": 0.028471539847289572,
+          "min_ms": 0.05404898547567427,
+          "max_ms": 0.14375400496646762,
+          "n": 9,
+          "runs_ms": [
+            0.0567,
+            0.1438,
+            0.0736,
+            0.0541,
+            0.0586,
+            0.0892,
+            0.0666,
+            0.054,
+            0.0744
+          ],
+          "rtf_median": 1.3314996613189578e-05,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "text_lexicon_10s_equiv": {
+          "median_ms": 0.0344900181517005,
+          "mean_ms": 0.03870966934805943,
+          "std_ms": 0.01152819176542476,
+          "min_ms": 0.030625000363215804,
+          "max_ms": 0.06672597373835742,
+          "n": 9,
+          "runs_ms": [
+            0.0347,
+            0.0667,
+            0.0468,
+            0.0314,
+            0.0328,
+            0.0366,
+            0.0342,
+            0.0306,
+            0.0345
+          ],
+          "rtf_median": 3.4490018151700498e-06,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "text_transcript_doc_10utts": {
+          "median_ms": 0.17217398271895945,
+          "mean_ms": 0.19385199670472908,
+          "std_ms": 0.05348463143193197,
+          "min_ms": 0.16227600281126797,
+          "max_ms": 0.330082984874025,
+          "n": 9,
+          "runs_ms": [
+            0.1722,
+            0.3301,
+            0.2143,
+            0.1675,
+            0.1623,
+            0.1879,
+            0.1706,
+            0.1663,
+            0.1735
+          ],
+          "rtf_median": 1.7217398271895946e-05,
+          "label": "MEASURED",
+          "method": "interleaved-round-robin"
+        },
+        "melcnn_forward_cpu_fp32_5s": {
+          "median_ms": 2.8957419854123145,
+          "mean_ms": 3.089683107747179,
+          "std_ms": 0.550219137259324,
+          "min_ms": 2.705486986087635,
+          "max_ms": 4.47489699581638,
+          "n": 9,
+          "runs_ms": [
+            4.4749,
+            2.8957,
+            2.882,
+            2.7763,
+            3.3404,
+            2.8117,
+            2.7055,
+            2.9986,
+            2.922
+          ],
+          "rtf_median": 0.0005791483970824629,
+          "label": "MEASURED-random-init",
+          "method": "sequential-steady-state"
+        },
+        "melcnn_forward_gpu_fp32_5s": {
+          "median_ms": 0.488888006657362,
+          "mean_ms": 0.5297010001312528,
+          "std_ms": 0.11052655866008139,
+          "min_ms": 0.42734298040159047,
+          "max_ms": 0.7900380005594343,
+          "n": 9,
+          "runs_ms": [
+            0.5873,
+            0.4889,
+            0.4692,
+            0.5483,
+            0.79,
+            0.4784,
+            0.5364,
+            0.4413,
+            0.4273
+          ],
+          "rtf_median": 9.777760133147239e-05,
+          "label": "MEASURED-random-init",
+          "method": "sequential-steady-state"
+        },
+        "melcnn_forward_gpu_fp16_5s": {
+          "median_ms": 0.7921899959910661,
+          "mean_ms": 0.796122770730613,
+          "std_ms": 0.11514136833345452,
+          "min_ms": 0.62941899523139,
+          "max_ms": 0.974788999883458,
+          "n": 9,
+          "runs_ms": [
+            0.9185,
+            0.8867,
+            0.7922,
+            0.7927,
+            0.7902,
+            0.6718,
+            0.9748,
+            0.6294,
+            0.7088
+          ],
+          "rtf_median": 0.00015843799919821323,
+          "label": "MEASURED-random-init",
+          "method": "sequential-steady-state"
+        },
+        "melcnn_forward_cpu_fp32_10s": {
+          "median_ms": 4.5490069896914065,
+          "mean_ms": 4.655393218854442,
+          "std_ms": 0.39035093736376175,
+          "min_ms": 4.2610069795046,
+          "max_ms": 5.58446699869819,
+          "n": 9,
+          "runs_ms": [
+            5.5845,
+            4.8214,
+            4.549,
+            4.3788,
+            4.7086,
+            4.687,
+            4.261,
+            4.4497,
+            4.4586
+          ],
+          "rtf_median": 0.00045490069896914065,
+          "label": "MEASURED-random-init",
+          "method": "sequential-steady-state"
+        },
+        "melcnn_forward_gpu_fp32_10s": {
+          "median_ms": 0.4410799883771688,
+          "mean_ms": 0.4577622199172361,
+          "std_ms": 0.058278547654082025,
+          "min_ms": 0.4005350056104362,
+          "max_ms": 0.5807629786431789,
+          "n": 9,
+          "runs_ms": [
+            0.4344,
+            0.5808,
+            0.4887,
+            0.4792,
+            0.4014,
+            0.4005,
+            0.4411,
+            0.4075,
+            0.4864
+          ],
+          "rtf_median": 4.410799883771688e-05,
+          "label": "MEASURED-random-init",
+          "method": "sequential-steady-state"
+        },
+        "melcnn_forward_gpu_fp16_10s": {
+          "median_ms": 0.4158289812039584,
+          "mean_ms": 0.4350023324756573,
+          "std_ms": 0.04580822301956401,
+          "min_ms": 0.3842040023300797,
+          "max_ms": 0.5031489999964833,
+          "n": 9,
+          "runs_ms": [
+            0.5031,
+            0.4158,
+            0.4031,
+            0.4729,
+            0.3959,
+            0.4013,
+            0.3842,
+            0.4987,
+            0.44
+          ],
+          "rtf_median": 4.158289812039584e-05,
+          "label": "MEASURED-random-init",
+          "method": "sequential-steady-state"
+        },
+        "wav2vec2_rw_forward_cpu_fp32_5s": {
+          "median_ms": 266.19523399858736,
+          "mean_ms": 265.7845824433025,
+          "std_ms": 68.43748185374986,
+          "min_ms": 209.289507009089,
+          "max_ms": 422.71350498776883,
+          "n": 9,
+          "runs_ms": [
+            266.2301,
+            422.7135,
+            300.594,
+            215.7493,
+            284.9629,
+            209.307,
+            209.2895,
+            217.0197,
+            266.1952
+          ],
+          "rtf_median": 0.05323904679971747,
+          "label": "MEASURED-random-weight",
+          "method": "sequential-steady-state"
+        },
+        "wav2vec2_rw_forward_gpu_fp32_5s": {
+          "median_ms": 14.370991004398093,
+          "mean_ms": 13.99185922410753,
+          "std_ms": 1.3783279409836815,
+          "min_ms": 11.740506975911558,
+          "max_ms": 15.606915985699743,
+          "n": 9,
+          "runs_ms": [
+            14.686,
+            15.6069,
+            13.7312,
+            15.2416,
+            11.7405,
+            13.8909,
+            11.8498,
+            14.8088,
+            14.371
+          ],
+          "rtf_median": 0.0028741982008796186,
+          "label": "MEASURED-random-weight",
+          "method": "sequential-steady-state"
+        },
+        "wav2vec2_rw_extractor_core_gpu_fp32_5s": {
+          "median_ms": 10.697429010178894,
+          "mean_ms": 11.522681888891384,
+          "std_ms": 1.550684386247854,
+          "min_ms": 10.218139999778941,
+          "max_ms": 14.775593008380383,
+          "n": 9,
+          "runs_ms": [
+            10.2665,
+            10.3976,
+            10.5504,
+            14.7756,
+            11.7567,
+            10.2181,
+            12.0541,
+            12.9877,
+            10.6974
+          ],
+          "rtf_median": 0.002139485802035779,
+          "label": "MEASURED-random-weight",
+          "method": "sequential-steady-state"
+        },
+        "wav2vec2_rw_forward_gpu_fp16_5s": {
+          "median_ms": 4.519540001638234,
+          "mean_ms": 4.937491777430599,
+          "std_ms": 0.632873372527473,
+          "min_ms": 4.502144991420209,
+          "max_ms": 5.901105003431439,
+          "n": 9,
+          "runs_ms": [
+            4.5145,
+            4.5021,
+            4.506,
+            4.5195,
+            4.516,
+            5.7516,
+            5.6808,
+            5.9011,
+            4.5457
+          ],
+          "rtf_median": 0.0009039080003276467,
+          "label": "MEASURED-random-weight",
+          "method": "sequential-steady-state"
+        },
+        "wav2vec2_rw_forward_gpu_fp32_batch4x5s": {
+          "median_ms": 42.366645007859915,
+          "mean_ms": 41.989123668625126,
+          "std_ms": 2.1336531952568976,
+          "min_ms": 37.7299870015122,
+          "max_ms": 44.56524600391276,
+          "n": 9,
+          "runs_ms": [
+            37.73,
+            42.5027,
+            44.2297,
+            40.7124,
+            42.3666,
+            40.5792,
+            41.6508,
+            43.5653,
+            44.5652
+          ],
+          "rtf_median": 0.002118332250392996,
+          "label": "MEASURED-random-weight",
+          "method": "sequential-steady-state"
+        },
+        "wav2vec2_rw_forward_cpu_fp32_10s": {
+          "median_ms": 562.5109639950097,
+          "mean_ms": 568.6764169982375,
+          "std_ms": 36.91098864266974,
+          "min_ms": 527.6600240031257,
+          "max_ms": 645.6392580003012,
+          "n": 9,
+          "runs_ms": [
+            531.6236,
+            596.4678,
+            544.5841,
+            527.66,
+            562.511,
+            645.6393,
+            551.1668,
+            578.4403,
+            579.9948
+          ],
+          "rtf_median": 0.05625109639950097,
+          "label": "MEASURED-random-weight",
+          "method": "sequential-steady-state"
+        },
+        "wav2vec2_rw_forward_gpu_fp32_10s": {
+          "median_ms": 27.23365798010491,
+          "mean_ms": 26.415824443877984,
+          "std_ms": 2.2446078632152635,
+          "min_ms": 21.736838010838255,
+          "max_ms": 28.60035901539959,
+          "n": 9,
+          "runs_ms": [
+            28.6004,
+            27.0208,
+            27.4698,
+            25.4126,
+            27.7681,
+            24.1759,
+            27.2337,
+            28.3244,
+            21.7368
+          ],
+          "rtf_median": 0.0027233657980104907,
+          "label": "MEASURED-random-weight",
+          "method": "sequential-steady-state"
+        },
+        "wav2vec2_rw_extractor_core_gpu_fp32_10s": {
+          "median_ms": 23.50255599594675,
+          "mean_ms": 23.5157263394083,
+          "std_ms": 1.971117033652371,
+          "min_ms": 21.018396015278995,
+          "max_ms": 26.369350001914427,
+          "n": 9,
+          "runs_ms": [
+            21.7099,
+            23.5026,
+            24.7042,
+            23.115,
+            21.0184,
+            25.9528,
+            26.3694,
+            24.1139,
+            21.1554
+          ],
+          "rtf_median": 0.002350255599594675,
+          "label": "MEASURED-random-weight",
+          "method": "sequential-steady-state"
+        },
+        "wav2vec2_rw_forward_gpu_fp16_10s": {
+          "median_ms": 9.771455981535837,
+          "mean_ms": 10.063977336459276,
+          "std_ms": 0.834158210650405,
+          "min_ms": 9.108296013437212,
+          "max_ms": 11.5932610060554,
+          "n": 9,
+          "runs_ms": [
+            11.5933,
+            9.5387,
+            9.7715,
+            9.2959,
+            9.1083,
+            11.1339,
+            10.2156,
+            9.6648,
+            10.2539
+          ],
+          "rtf_median": 0.0009771455981535837,
+          "label": "MEASURED-random-weight",
+          "method": "sequential-steady-state"
+        },
+        "melcnn_forward_cpu_fp32_5s_interleaved_contended": {
+          "median_ms": 108.51477799587883,
+          "mean_ms": 115.83124222427917,
+          "std_ms": 18.58994102388482,
+          "min_ms": 93.00469400477596,
+          "max_ms": 143.5174910002388,
+          "n": 9,
+          "runs_ms": [
+            108.5148,
+            130.6538,
+            97.7146,
+            93.0047,
+            142.1318,
+            105.2523,
+            114.1861,
+            143.5175,
+            107.5057
+          ],
+          "rtf_median": 0.021702955599175767,
+          "label": "MEASURED-random-init",
+          "method": "interleaved-round-robin"
+        }
+      },
+      "cache_probe": {
+        "label": "MEASURED (load-counter probe, n=3 per path)",
+        "classical_module_no_model_path": {
+          "loads_in_3_calls": 1,
+          "median_ms": 32.76698000263423,
+          "runs_ms": [
+            44.956,
+            32.767,
+            23.431
+          ]
+        },
+        "classical_module_with_model_path": {
+          "loads_in_3_calls": 3,
+          "median_ms": 36.512028018478304,
+          "runs_ms": [
+            32.605,
+            36.512,
+            37.831
+          ]
+        },
+        "predictor_predict_audio": {
+          "loads_in_3_calls": 3,
+          "median_ms": 148.63284502644092,
+          "runs_ms": [
+            148.633,
+            153.868,
+            100.087
+          ]
+        },
+        "model_cache_size_after": 1,
+        "cache_key": "(path, mtime, size) in classical._load_default_classifier; bypassed when model_path is passed (DepressionClassifier.load direct)"
+      },
+      "cold_start": {
+        "cold_import_predictor": {
+          "median_ms": 140.71298600174487,
+          "mean_ms": 144.87946233324087,
+          "std_ms": 9.873849408597154,
+          "min_ms": 137.77176701114513,
+          "max_ms": 156.15363398683257,
+          "n": 3,
+          "runs_ms": [
+            156.1536,
+            140.713,
+            137.7718
+          ],
+          "rtf_median": null,
+          "label": "MEASURED",
+          "note": "subprocess: interpreter startup + import + snippet, cwd=project root"
+        },
+        "cold_import_torch_melcnn_build": {
+          "median_ms": 1300.270897016162,
+          "mean_ms": 1305.6957613346942,
+          "std_ms": 46.96909769836112,
+          "min_ms": 1261.6746480052825,
+          "max_ms": 1355.1417389826383,
+          "n": 3,
+          "runs_ms": [
+            1355.1417,
+            1261.6746,
+            1300.2709
+          ],
+          "rtf_median": null,
+          "label": "MEASURED",
+          "note": "subprocess: interpreter startup + import + snippet, cwd=project root"
+        },
+        "cold_import_wav2vec2_rw_build": {
+          "median_ms": 6223.2460110099055,
+          "mean_ms": 6349.735763670954,
+          "std_ms": 693.1905692181924,
+          "min_ms": 5728.50023698993,
+          "max_ms": 7097.461043013027,
+          "n": 3,
+          "runs_ms": [
+            7097.461,
+            6223.246,
+            5728.5002
+          ],
+          "rtf_median": null,
+          "label": "MEASURED",
+          "note": "subprocess: interpreter startup + import + snippet, cwd=project root"
+        }
+      },
+      "unavailable": [
+        {
+          "task": "_features_librosa_direct_5s/10s",
+          "reason": "librosa not installed in this env; extract_features uses the numpy fallback backend (LIBROSA_AVAILABLE=False)"
+        },
+        {
+          "task": "FrozenEmbeddingExtractor(real facebook/wav2vec2-base)",
+          "reason": "NOT run: would download 378MB fp32 weights (forbidden Round-2). Random-weight Wav2Vec2Model(config) used; timing transfers (identical shapes/layers), outputs meaningless."
+        }
+      ],
+      "torch_cpu_thread_probe": {
+        "melcnn_cpu_5s_threads16": {
+          "median_ms": 6.026818999089301,
+          "runs_ms": [
+            45.93,
+            3.951,
+            5.022,
+            6.038,
+            6.027
+          ],
+          "label": "MEASURED-random-init",
+          "method": "sequential-steady-state"
+        },
+        "melcnn_cpu_5s_threads8": {
+          "median_ms": 2.998123993165791,
+          "runs_ms": [
+            2.998,
+            3.07,
+            2.869,
+            2.934,
+            3.01
+          ],
+          "label": "MEASURED-random-init",
+          "method": "sequential-steady-state"
+        },
+        "melcnn_cpu_5s_threads4": {
+          "median_ms": 5.173259996809065,
+          "runs_ms": [
+            5.26,
+            5.108,
+            5.138,
+            5.173,
+            5.213
+          ],
+          "label": "MEASURED-random-init",
+          "method": "sequential-steady-state"
+        },
+        "melcnn_cpu_5s_threads2": {
+          "median_ms": 4.7095690097194165,
+          "runs_ms": [
+            4.871,
+            4.71,
+            4.752,
+            4.664,
+            4.684
+          ],
+          "label": "MEASURED-random-init",
+          "method": "sequential-steady-state"
+        },
+        "melcnn_cpu_5s_threads1": {
+          "median_ms": 8.754542010137811,
+          "runs_ms": [
+            9.037,
+            8.748,
+            8.505,
+            8.755,
+            8.755
+          ],
+          "label": "MEASURED-random-init",
+          "method": "sequential-steady-state"
+        }
+      }
+    }
+  },
+  "estimates": {
+    "label": "ESTIMATE",
+    "nvidia_published_crosscheck": {
+      "label": "ESTIMATE-published (different GPU; corroboration only)",
+      "source_url": "https://catalog.ngc.nvidia.com/orgs/nvidia/dle/resources/wav2vec2_pyt/-/performance",
+      "source": "NVIDIA NGC 'wav2vec 2.0 for PyTorch' performance page, fetched 2026-12-09",
+      "hardware": "NVIDIA DGX A100 (1x A100 80GB)",
+      "bs1_avg_clip_duration_s": 6.54,
+      "bf16_avg_latency_ms": 10.45,
+      "tf32_avg_latency_ms": 10.31,
+      "rtf_bf16": 0.0016,
+      "note": "BS=1 latency is kernel-launch bound, so A100 and RTX 4070 Laptop numbers land in the same ms range (see MEASURED random-weight rows); do not scale by peak FLOPS."
+    },
+    "wav2vec2_base_flops_analytic": {
+      "label": "ESTIMATE (analytic; params measured on random-weight build)",
+      "params_M": 94.4,
+      "weight_bytes_fp32_MB": 378.0,
+      "formula": "transformer linear FLOPs/token ~= 2*L*(4d^2 attn proj + 8d^2 FFN) = 2*12*12*768^2 ~= 170 MFLOP/token; +attention scores 4*L*d*T^2; conv front-end excluded (small vs transformer)",
+      "tokens_per_sec": 50,
+      "gflop_5s_transformer_est": 42.3,
+      "gflop_10s_transformer_est": 86.8,
+      "note": "checkpoint cold-load ESTIMATE: 378MB fp32 at 0.5-3 GB/s storage = 0.13-0.76 s read + HF load overhead -> order 1 s one-time; fp16 checkpoint halves bytes. NOT a per-clip cost."
+    },
+    "asr_not_in_codebase": {
+      "label": "ESTIMATE-not-measured",
+      "note": "No ASR exists in this repo and faster-whisper is not installed in either bench env (tiny.en/base.en weights happen to be in the local HF cache). Any fused-with-ASR budget must add a Whisper allowance that is UNMEASURED here; plan 100-1000 ms per 5-10s clip on GPU as a placeholder range only and measure before claiming <1 s served latency including ASR."
+    },
+    "onnx_not_measured": {
+      "label": "ESTIMATE-not-measured",
+      "note": "torch.onnx.export fails in the torch env ('Module onnx is not installed') and onnxruntime there exposes only CPU/Azure providers (no CUDA EP). ONNX-GPU speedup is therefore an unmeasured ESTIMATE (expect kernel-launch-bound, roughly 0.7-1.3x of eager fp16 at BS=1; measure after installing onnx + onnxruntime-gpu). fp16 eager IS measured."
+    },
+    "wav2vec2_base_gpu_served_estimate": {
+      "label": "ESTIMATE-sum of MEASURED components (random-weight forward) + small ESTIMATE allowances for pool/head/processor",
+      "forward_fp32_gpu_ms": {
+        "5s": 14.37,
+        "10s": 27.23
+      },
+      "forward_fp16_gpu_ms_5s": 4.52,
+      "extractor_core_hidden8_10_pool_gpu_ms": {
+        "5s": 10.7,
+        "10s": 23.5
+      },
+      "wav_load_ms_5s": 0.24,
+      "sklearn_head_ms_ref": 1.95,
+      "served_total_fp32_gpu_est_ms": {
+        "5s": 17.7,
+        "10s": 30.5
+      },
+      "served_total_fp16_gpu_est_ms_5s": 11.5,
+      "rtf_forward_gpu_fp32": {
+        "5s": 0.00287,
+        "10s": 0.00272
+      },
+      "allowances_included_ms": "load+normalise-inside-core excluded: +5 ms processor/load, +2 ms pooling-mean + small logistic head (ESTIMATE; head-only measured separately is sub-ms to few-ms)",
+      "caveat": "real checkpoint forward = same shapes; first-call CUDA warmup and HF processor overhead excluded (see cold_start)"
+    }
+  },
+  "merge_history": [
+    {
+      "env": "conda_py313_sklearn",
+      "at": "2026-12-09T18:10:01.520232+00:00",
+      "executable": "/home/parshu/miniconda3/bin/python"
+    },
+    {
+      "env": "system_py312_torch",
+      "at": "2026-12-09T18:11:16.529807+00:00",
+      "executable": "/usr/bin/python3"
+    },
+    {
+      "env": "system_py312_torch",
+      "at": "2026-12-09T18:14:17.394005+00:00",
+      "executable": "/usr/bin/python3"
+    }
+  ],
+  "updated_at": "2026-12-09T18:14:17.394005+00:00"
+}

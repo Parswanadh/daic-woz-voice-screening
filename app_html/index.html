@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAIC-WOZ voice screening — 5–10 second clip</title>
+<style>
+  :root{
+    --paper:#F3F5F1; --surface:#FFFFFF; --ink:#1C2420; --muted:#5F6B66;
+    --green:#1E7A46; --green-deep:#14532D; --sage:#9DB8A6; --sage-tint:#E4F0E7;
+    --line:#D8DED9; --warn-bg:#EEF1EE;
+    --serif:Georgia,"Iowan Old Style","Times New Roman",Times,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --maxw:1080px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55}
+  a{color:var(--green-deep)}
+  :focus-visible{outline:3px solid var(--green);outline-offset:2px;border-radius:4px}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px 64px}
+  header{border-bottom:1px solid var(--line);background:var(--surface)}
+  .top{max-width:var(--maxw);margin:0 auto;padding:16px 24px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  .brand{font-family:var(--serif);font-size:21px;font-weight:600}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--paper)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--sage)}
+  .dot.ok{background:var(--green)}
+  .dot.bad{background:#8A4B2F}
+  .hero{padding:38px 0 6px}
+  .hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,46px);line-height:1.14;margin:0 0 12px;max-width:20ch}
+  .hero p{color:var(--muted);max-width:68ch;margin:0 0 8px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px}
+  .card h2{font-family:var(--serif);font-size:23px;margin:0 0 6px}
+  .card .sub{color:var(--muted);font-size:15px;margin:0 0 16px}
+  .dropzone{border:2px dashed var(--sage);border-radius:10px;padding:26px 18px;text-align:center;background:var(--paper);cursor:pointer}
+  .dropzone.drag{border-color:var(--green);background:var(--sage-tint)}
+  .dropzone strong{display:block;font-size:17px;margin-bottom:4px}
+  .dropzone span{color:var(--muted);font-size:14px}
+  audio{width:100%;margin-top:14px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+  button,.btn{font:inherit;font-size:15.5px;font-weight:600;border-radius:8px;border:1px solid var(--green-deep);padding:10px 18px;cursor:pointer;background:var(--green);color:#fff}
+  button.secondary{background:var(--surface);color:var(--green-deep)}
+  button:disabled{opacity:.45;cursor:default}
+  button.recording{background:#7A3B2E;border-color:#7A3B2E}
+  label.f{display:block;font-size:14.5px;font-weight:600;margin:16px 0 6px}
+  label.f span{font-weight:400;color:var(--muted)}
+  textarea,select{font:inherit;font-size:15px;width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surface);color:var(--ink)}
+  textarea{min-height:64px;resize:vertical}
+  .filemeta{font-size:14px;color:var(--muted);margin-top:10px;word-break:break-all}
+  .gauge{margin:18px 0 6px}
+  .gauge-track{position:relative;height:22px;border-radius:6px;background:var(--sage-tint);border:1px solid var(--line);overflow:hidden}
+  .gauge-band{position:absolute;top:0;bottom:0;background:var(--sage);opacity:.55;border-left:1px solid var(--green-deep);border-right:1px solid var(--green-deep)}
+  .gauge-marker{position:absolute;top:-2px;bottom:-2px;width:4px;background:var(--ink);border-radius:2px}
+  .gauge-scale{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:4px}
+  .bigprob{font-family:var(--serif);font-size:44px;line-height:1;color:var(--green-deep)}
+  .badge{display:inline-block;font-weight:700;font-size:15px;border-radius:999px;padding:5px 14px;border:1.5px solid var(--green-deep);color:var(--green-deep);background:var(--sage-tint)}
+  .badge.mutedb{border-color:var(--muted);color:var(--muted);background:var(--warn-bg)}
+  .badge.darkb{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:15px;margin:16px 0}
+  .kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:600}
+  .sentbar{margin:12px 0}
+  .sentbar .lbl{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+  .sentbar .track{height:12px;border-radius:4px;background:var(--sage-tint);border:1px solid var(--line);position:relative;margin-top:4px}
+  .sentbar .fill{position:absolute;top:0;bottom:0;left:0;background:var(--green);border-radius:4px}
+  .sentbar .center{position:absolute;top:-3px;bottom:-3px;left:50%;width:2px;background:var(--muted)}
+  .callout{background:var(--sage-tint);border-left:4px solid var(--green);border-radius:0 8px 8px 0;padding:14px 18px;margin:20px 0}
+  .callout p{margin:0 0 8px} .callout p:last-child{margin-bottom:0}
+  .err{background:#F6ECE8;border:1px solid #D9B8A6;border-left:4px solid #8A4B2F;border-radius:0 8px 8px 0;padding:14px 18px;margin:16px 0}
+  .empty{color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:28px 20px;text-align:center;background:var(--paper)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:var(--sage-tint);padding:1px 6px;border-radius:4px;word-break:break-all}
+  .featwrap{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{padding:8px 12px;text-align:left;border-top:1px solid var(--line);vertical-align:top}
+  thead th{background:var(--sage-tint);color:var(--green-deep);border-top:none;position:sticky;top:0}
+  td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+  .statusgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:18px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--green);border-radius:8px;padding:14px 16px}
+  .stat .v{font-family:var(--serif);font-size:24px;color:var(--green-deep)}
+  .stat .l{font-size:13.5px;color:var(--muted);margin-top:2px}
+  details{margin-top:18px}
+  summary{cursor:pointer;font-weight:600}
+  footer{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:14px}
+  .hidden{display:none!important}
+  @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">DAIC-WOZ voice screening</div>
+    <nav aria-label="Report" style="font-size:14.5px">
+      <a href="/explainer">Explainer</a> · <a href="/report">Full report</a> · <a href="/download/Group8_DAICWOZ_Report.docx">Download (.docx)</a>
+    </nav>
+    <span class="pill"><span class="dot" id="status-dot"></span><span id="status-text">checking backend…</span></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Test a 5–10 second voice clip</h1>
+    <p>Upload (or record) a short participant-voice WAV. The backend extracts acoustic features and returns a
+       depression-screening probability (PHQ-8 ≥ 10 proxy), a speech-sentiment proxy, and an explicit
+       <em>uncertain</em> band for very short clips. Research screening only — not a diagnosis.</p>
+  </div>
+
+  <div class="grid">
+    <section class="card" aria-label="Clip input">
+      <h2>1 · Add a clip</h2>
+      <p class="sub">WAV preferred (16 kHz mono works best). 5–10 seconds is enough to run; more pooled audio is more reliable.</p>
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose or drop a WAV file">
+        <strong>Drop a WAV here, or click to choose</strong>
+        <span>MP3/webm from the recorder are converted to WAV in your browser first.</span>
+      </div>
+      <input type="file" id="file-input" accept="audio/*,.wav" class="hidden">
+      <audio id="audio-preview" controls class="hidden"></audio>
+      <div class="filemeta" id="file-meta">No clip selected yet.</div>
+
+      <div class="row">
+        <button type="button" class="secondary" id="record-btn">● Record 10 s</button>
+        <span class="filemeta" id="record-status"></span>
+      </div>
+
+      <label class="f" for="tier-select">Budget tier for the gauge band <span>(display only — the model label is authoritative)</span></label>
+      <select id="tier-select">
+        <option value="auto">Auto from duration (≤7.5 s → 1×5s, else 1×10s)</option>
+        <option value="1x5s">1×5s — uncertain [0.28, 0.72]</option>
+        <option value="1x10s">1×10s — uncertain [0.32, 0.68]</option>
+        <option value="pooled">Pooled — uncertain [0.35, 0.65]</option>
+      </select>
+
+      <label class="f" for="transcript">Transcript <span>(optional — fills text sentiment only, never the depression score)</span></label>
+      <textarea id="transcript" placeholder="Paste participant words if you have a transcript…"></textarea>
+
+      <div class="row">
+        <button type="button" id="predict-btn" disabled>Analyse clip</button>
+        <span class="filemeta" id="predict-status"></span>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Result">
+      <h2>2 · Result</h2>
+      <p class="sub">Probability of PHQ-8 ≥ 10 from this clip alone. Inside the uncertain band the honest answer is “uncertain”.</p>
+      <div class="empty" id="result-empty">No result yet.<br>Add a clip on the left, then choose <strong>Analyse clip</strong>.</div>
+      <div id="result-body" class="hidden">
+        <div style="display:flex;gap:18px;align-items:baseline;flex-wrap:wrap">
+          <span class="bigprob" id="res-prob">—</span>
+          <span class="badge" id="res-label">—</span>
+        </div>
+        <div class="gauge" aria-label="Probability gauge">
+          <div class="gauge-track"><div class="gauge-band" id="gauge-band"></div><div class="gauge-marker" id="gauge-marker"></div></div>
+          <div class="gauge-scale"><span>0%</span><span id="gauge-band-label">uncertain band</span><span>100%</span></div>
+        </div>
+        <p class="filemeta" id="gauge-caption"></p>
+        <dl class="kv">
+          <dt>Confidence</dt><dd id="res-conf">—</dd>
+          <dt>PHQ-8 regression</dt><dd id="res-phq">—</dd>
+          <dt>Model</dt><dd id="res-model" style="font-weight:400">—</dd>
+          <dt>Server time</dt><dd id="res-ms">—</dd>
+        </dl>
+
+        <h3 style="margin:20px 0 4px;font-size:17px">Speech sentiment proxy <span style="color:var(--muted);font-weight:400;font-size:14px">(separate signal — not the depression score)</span></h3>
+        <div class="sentbar">
+          <div class="lbl"><span>Valence (−1 negative → +1 positive)</span><strong id="sent-val-v">—</strong></div>
+          <div class="track"><div class="center"></div><div class="fill" id="sent-val-fill"></div></div>
+        </div>
+        <div class="sentbar">
+          <div class="lbl"><span>Arousal (0 calm/flat → 1 activated)</span><strong id="sent-aro-v">—</strong></div>
+          <div class="track"><div class="fill" id="sent-aro-fill"></div></div>
+        </div>
+        <p class="filemeta">Sentiment label: <strong id="sent-label">—</strong> <span id="sent-src"></span></p>
+
+        <details id="feat-details">
+          <summary>Acoustic features used</summary>
+          <div class="featwrap"><table>
+            <thead><tr><th>Feature</th><th class="r">Value</th></tr></thead>
+            <tbody id="feat-body"></tbody>
+          </table></div>
+        </details>
+      </div>
+      <div class="err hidden" id="result-error" role="alert"></div>
+      <div class="callout">
+        <p><strong>Research screening only — not medical diagnosis.</strong> PHQ-8 ≥ 10 is a questionnaire cut-point about the past two weeks; a 5-second clip can only see psychomotor/prosodic correlates. Pooling more windows from the same interview is far more reliable than any single clip.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:18px" aria-label="System status">
+    <h2>System status</h2>
+    <p class="sub">Live from the backend. Now serving the <strong>real-trained</strong> classical model (33 DAIC-WOZ participants: 29 train + 4 dev, CV AUC 0.655 ± 0.25 — small-sample, indicative only). Deep SSL tier not yet trained. Research screening only.</p>
+    <div class="statusgrid">
+      <div class="stat"><div class="v" id="st-backend">…</div><div class="l">Backend (this page’s server)</div></div>
+      <div class="stat"><div class="v" id="st-model">…</div><div class="l">Trained tiers available</div></div>
+      <div class="stat"><div class="v" id="st-ram">…</div><div class="l">RAM available on this machine (GB)</div></div>
+      <div class="stat"><div class="v">251 ✓</div><div class="l">Tests passed, 1 skipped (full suite, controller-run)</div></div>
+    </div>
+  </section>
+
+  <footer>
+    DAIC-WOZ (USC-ICT) speech screening prototype · Participant speech only — never interviewer (“Ellie”) audio ·
+    Bands: 1×5s [0.28, 0.72] · 1×10s [0.32, 0.68] · pooled [0.35, 0.65] · <a href="/explainer">Explainer</a> · <a href="/report">Full report</a> · <a href="/download/Group8_DAICWOZ_Report.pdf">Download report (PDF)</a> ·
+    <a href="/explainer">Explainer</a> · <a href="/report">Full report</a> · <a href="/download/Group8_DAICWOZ_Report.docx">Download (.docx)</a> · <a href="/download/Group8_DAICWOZ_Report.pdf">Download (.pdf)</a>
+  </footer>
+</main>
+
+<script>
+"use strict";
+var BANDS = {"1x5s":[0.28,0.72], "1x10s":[0.32,0.68], "pooled":[0.35,0.65]};
+var $ = function(id){ return document.getElementById(id); };
+var currentBlob = null, currentName = "", currentDuration = null;
+
+function fmt(x, d){ return (x === null || x === undefined || isNaN(x)) ? "—" : Number(x).toFixed(d === undefined ? 3 : d); }
+function tierForDuration(sec){
+  if (sec === null || sec === undefined || isNaN(sec)) return "pooled";
+  return sec <= 7.5 ? "1x5s" : "1x10s";
+}
+function selectedTier(){
+  var v = $("tier-select").value;
+  return v === "auto" ? tierForDuration(currentDuration) : v;
+}
+
+/* ---------- file handling ---------- */
+function setClip(blob, name){
+  currentBlob = blob; currentName = name || "clip.wav"; currentDuration = null;
+  var url = URL.createObjectURL(blob);
+  var audio = $("audio-preview");
+  audio.src = url; audio.classList.remove("hidden");
+  $("predict-btn").disabled = false;
+  $("file-meta").textContent = currentName + " · " + Math.round(blob.size/1024) + " KB · reading duration…";
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { $("file-meta").textContent = currentName + " · loaded (duration unknown)"; return; }
+  blob.arrayBuffer().then(function(buf){
+    return new AC().decodeAudioData(buf.slice(0));
+  }).then(function(decoded){
+    currentDuration = decoded.duration;
+    $("file-meta").textContent = currentName + " · " + decoded.duration.toFixed(1) + " s · " + Math.round(blob.size/1024) + " KB"
+      + (decoded.duration < 4 ? " — warning: under 4 s, expect 'uncertain'" : "")
+      + (decoded.duration > 60 ? " — whole file: includes interviewer speech, result will be unreliable; a 5–10 s participant-only clip works best" : "");
+  }).catch(function(){
+    $("file-meta").textContent = currentName + " · loaded (duration unreadable — WAV preferred)";
+  });
+}
+var dz = $("dropzone"), fi = $("file-input");
+dz.addEventListener("click", function(){ fi.click(); });
+dz.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fi.click(); } });
+fi.addEventListener("change", function(){ if (fi.files[0]) setClip(fi.files[0], fi.files[0].name); });
+["dragover","dragenter"].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add("drag"); }); });
+["dragleave","drop"].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove("drag"); }); });
+dz.addEventListener("drop", function(e){
+  var f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) setClip(f, f.name);
+});
+
+/* ---------- recorder (converted to WAV in-browser) ---------- */
+function audioBufferToWav(buffer){
+  var nCh = Math.min(buffer.numberOfChannels, 2), len = buffer.length, rate = buffer.sampleRate;
+  var bytesPerSample = 2, block = nCh * bytesPerSample;
+  var out = new ArrayBuffer(44 + len * block), v = new DataView(out);
+  function wstr(off, s){ for (var i=0;i<s.length;i++) v.setUint8(off+i, s.charCodeAt(i)); }
+  wstr(0,"RIFF"); v.setUint32(4, 36 + len*block, true); wstr(8,"WAVEfmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, nCh, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate*block, true); v.setUint16(32, block, true); v.setUint16(34, 16, true);
+  wstr(36,"data"); v.setUint32(40, len*block, true);
+  var chans = []; for (var c=0;c<nCh;c++) chans.push(buffer.getChannelData(c));
+  var off = 44;
+  for (var i=0;i<len;i++) for (var ch=0;ch<nCh;ch++){
+    var s = Math.max(-1, Math.min(1, chans[ch][i]));
+    v.setInt16(off, s < 0 ? s*0x8000 : s*0x7FFF, true); off += 2;
+  }
+  return new Blob([out], {type:"audio/wav"});
+}
+var mediaRecorder = null, recChunks = [], recStream = null, recTimer = null;
+$("record-btn").addEventListener("click", function(){
+  var btn = $("record-btn");
+  if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+    $("record-status").textContent = "Recording not supported in this browser — please upload a WAV file.";
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    recStream = stream; recChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = function(e){ if (e.data.size) recChunks.push(e.data); };
+    mediaRecorder.onstop = function(){
+      clearTimeout(recTimer);
+      if (recStream) recStream.getTracks().forEach(function(t){ t.stop(); });
+      btn.textContent = "● Record 10 s"; btn.classList.remove("recording");
+      $("record-status").textContent = "Converting recording to WAV…";
+      var blob = new Blob(recChunks, {type: mediaRecorder.mimeType || "audio/webm"});
+      var AC = window.AudioContext || window.webkitAudioContext;
+      blob.arrayBuffer().then(function(buf){ return new AC().decodeAudioData(buf); })
+        .then(function(decoded){
+          var wav = audioBufferToWav(decoded);
+          setClip(wav, "recording.wav");
+          $("record-status").textContent = "Recording ready (" + decoded.duration.toFixed(1) + " s).";
+        }).catch(function(){
+          setClip(blob, "recording.webm");
+          $("record-status").textContent = "Could not convert to WAV — sending original; backend may reject non-WAV audio.";
+        });
+    };
+    mediaRecorder.start();
+    btn.textContent = "■ Stop recording"; btn.classList.add("recording");
+    $("record-status").textContent = "Recording… speaks now (auto-stops at 10 s).";
+    recTimer = setTimeout(function(){ if (mediaRecorder.state === "recording") mediaRecorder.stop(); }, 10000);
+  }).catch(function(){
+    $("record-status").textContent = "Microphone permission denied or unavailable — upload a WAV instead.";
+  });
+});
+
+/* ---------- predict ---------- */
+function renderResult(r){
+  $("result-empty").classList.add("hidden");
+  $("result-error").classList.add("hidden");
+  $("result-body").classList.remove("hidden");
+  var prob = (typeof r.depression_prob === "number") ? r.depression_prob : null;
+  $("res-prob").textContent = prob === null ? "—" : Math.round(prob*100) + "%";
+  var label = r.depression_label || "unknown";
+  var badge = $("res-label");
+  badge.textContent = label.replace(/_/g, " ");
+  badge.className = "badge" + (label === "uncertain" || label === "unknown" ? " mutedb" : (label === "likely_depressed" ? " darkb" : ""));
+
+  var tier = selectedTier();
+  var band = BANDS[tier] || BANDS.pooled;
+  var bandEl = $("gauge-band");
+  bandEl.style.left = (band[0]*100) + "%";
+  bandEl.style.width = ((band[1]-band[0])*100) + "%";
+  $("gauge-band-label").textContent = "uncertain [" + band[0].toFixed(2) + ", " + band[1].toFixed(2) + "] · " + tier;
+  $("gauge-marker").style.left = prob === null ? "0%" : "calc(" + (prob*100) + "% - 2px)";
+  $("gauge-caption").textContent = "Colour/band: predictor label is authoritative; shaded band is the " + tier
+    + " display tier above. band_source=" + (r.depression_label ? "predictor_label" : "unknown")
+    + ((r._server && r._server.warning) ? " ⚠ " + r._server.warning : "");
+
+  $("res-conf").textContent = fmt(r.confidence, 3);
+  $("res-phq").textContent = (r.phq8_regression === null || r.phq8_regression === undefined) ? "—" : fmt(r.phq8_regression, 1);
+  $("res-model").textContent = r.model_name || "—";
+  $("res-ms").textContent = (r._server && r._server.ms !== undefined) ? (r._server.ms + " ms") : "—";
+
+  var s = r.sentiment || {};
+  var val = (typeof s.valence === "number") ? s.valence : null;
+  var aro = (typeof s.arousal === "number") ? s.arousal : null;
+  $("sent-val-v").textContent = fmt(val, 2);
+  $("sent-aro-v").textContent = fmt(aro, 2);
+  var vf = $("sent-val-fill");
+  if (val === null) { vf.style.left = "50%"; vf.style.width = "0%"; }
+  else { vf.style.left = (val < 0 ? (val+1)*50 : 50) + "%"; vf.style.width = Math.abs(val)*50 + "%"; }
+  $("sent-aro-fill").style.width = aro === null ? "0%" : (Math.max(0, Math.min(1, aro))*100) + "%";
+  $("sent-label").textContent = s.label || "—";
+  $("sent-src").textContent = r.sentiment_source ? "(source: " + r.sentiment_source + ")" : "";
+
+  var tbody = $("feat-body"); tbody.innerHTML = "";
+  var feats = r.features || {};
+  var keys = Object.keys(feats).sort();
+  if (!keys.length) { tbody.innerHTML = "<tr><td colspan='2'>No features returned (no-model state).</td></tr>"; }
+  keys.forEach(function(k){
+    var tr = document.createElement("tr");
+    var td1 = document.createElement("td"); td1.textContent = k;
+    var td2 = document.createElement("td"); td2.className = "r";
+    var v = feats[k];
+    td2.textContent = (typeof v === "number") ? fmt(v, 4) : String(v);
+    tr.appendChild(td1); tr.appendChild(td2); tbody.appendChild(tr);
+  });
+}
+function renderError(msg){
+  $("result-body").classList.add("hidden");
+  $("result-empty").classList.add("hidden");
+  var e = $("result-error");
+  e.textContent = msg;
+  e.classList.remove("hidden");
+}
+$("predict-btn").addEventListener("click", function(){
+  if (!currentBlob) return;
+  var btn = $("predict-btn");
+  btn.disabled = true;
+  $("predict-status").textContent = (currentDuration && currentDuration > 60)
+    ? "Analysing whole file (" + Math.round(currentDuration/60) + " min) — feature extraction can take ~30–60 s…"
+    : "Analysing…";
+  $("result-error").classList.add("hidden");
+  var transcript = $("transcript").value.trim();
+  var url = "/api/predict" + (transcript ? ("?transcript=" + encodeURIComponent(transcript)) : "");
+  currentBlob.arrayBuffer().then(function(buf){
+    return fetch(url, {method:"POST", headers:{"Content-Type":"audio/wav"}, body: buf});
+  }).then(function(resp){
+    return resp.json().then(function(data){ return {ok: resp.ok, status: resp.status, data: data}; });
+  }).then(function(out){
+    btn.disabled = false;
+    $("predict-status").textContent = "";
+    if (!out.ok) renderError("Backend error (HTTP " + out.status + "): " + (out.data.error || "unknown error"));
+    else renderResult(out.data);
+  }).catch(function(err){
+    btn.disabled = false;
+    $("predict-status").textContent = "";
+    renderError("Could not reach the backend: " + err.message + " — is app_html/server.py running on port 8501?");
+  });
+});
+
+/* ---------- status ---------- */
+function loadStatus(){
+  fetch("/api/status").then(function(r){ return r.json(); }).then(function(s){
+    var ok = !!s.predictor_imported;
+    $("status-dot").className = "dot " + (ok ? "ok" : "bad");
+    $("status-text").textContent = ok ? "backend connected" : "backend degraded";
+    $("st-backend").textContent = ok ? "Connected" : "Degraded";
+    var routes = (s.model_availability && s.model_availability.routes) || [];
+    var names = routes.filter(function(r){ return r.available; }).map(function(r){ return r.route; });
+    $("st-model").textContent = names.length ? names.join(", ") : "none";
+    $("st-ram").textContent = (s.ram_available_gb === null || s.ram_available_gb === undefined) ? "—" : s.ram_available_gb;
+    if (!ok && s.import_error) $("status-text").textContent = "backend error: " + s.import_error;
+  }).catch(function(){
+    $("status-dot").className = "dot bad";
+    $("status-text").textContent = "backend unreachable";
+    $("st-backend").textContent = "Unreachable";
+  });
+}
+loadStatus();
+</script>
+</body>
+</html>

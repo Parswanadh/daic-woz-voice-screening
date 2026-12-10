@@ -1,0 +1,20 @@
+# Agent 5 additions: trained artefacts, local data, venvs, caches.
+# NOTE: /models/ is ANCHORED to the project-root models/ dir (joblib
+# artefacts only). An unanchored `models/` would also ignore src/models/
+# (*.py + metrics JSONs) -- caught by Agent 3/4 + orchestrator check-ignore.
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/models/
+*.joblib
+*.pkl
+*.pt
+*.pth
+/data/raw/
+/data/synthetic_smoke/
+*.egg-info/
+# Derived data + runtime logs (regenerable; corpus-derived files not redistributed)
+/data/processed/
+/outputs/
+/logs/

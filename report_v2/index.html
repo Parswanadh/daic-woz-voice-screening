@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAIC-WOZ in 5–10 seconds of voice</title>
+<meta name="description" content="End-to-end plan for participant speech — maximum accuracy per second of audio, minimum latency, honest limits.">
+<style>
+  /* Design tokens — light clinical-paper theme, one teal accent, offline system fonts.
+     paper #F3F5F1 · surface #FFFFFF · ink #1C2420 · muted #5F6B66
+     teal #1E7A46 · teal-deep #14532D · teal-tint #E4F0E7 · line #D8DED9 */
+  :root{
+    --paper:#F3F5F1; --surface:#FFFFFF; --ink:#1C2420; --muted:#5F6B66;
+    --teal:#1E7A46; --teal-deep:#14532D; --teal-tint:#E4F0E7; --line:#D8DED9;
+    --serif:Georgia,"Iowan Old Style","Times New Roman",Times,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"DejaVu Sans",sans-serif;
+    --maxw:1080px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--teal-deep);text-decoration-thickness:1px;text-underline-offset:3px}
+  a:hover{color:var(--teal)}
+  :focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:2px}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px 72px}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* Header */
+  header.top{border-bottom:1px solid var(--line);background:var(--surface)}
+  .top-in{max-width:var(--maxw);margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;
+    align-items:center;gap:8px 22px;justify-content:space-between}
+  .top .brand{font-family:var(--serif);font-size:19px;color:var(--ink);text-decoration:none}
+  .top nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px}
+  .top nav a{color:var(--muted);text-decoration:none}
+  .top nav a:hover{color:var(--teal-deep);text-decoration:underline}
+
+  .status-banner{background:var(--ink);color:#F2F5F3;font-size:14px}
+  .status-banner .in{max-width:var(--maxw);margin:0 auto;padding:9px 24px}
+  .status-banner strong{color:#fff}
+
+  /* Hero */
+  .hero{padding:52px 0 8px}
+  .hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(32px,5vw,52px);
+    line-height:1.12;letter-spacing:-0.01em;margin:0 0 18px;max-width:18ch}
+  .hero .subtitle{font-size:clamp(18px,2.4vw,22px);color:var(--muted);max-width:62ch;margin:0 0 14px}
+  .hero .goal{font-size:18px;max-width:68ch;margin:0 0 6px}
+  .hero .meta-line{font-size:14.5px;color:var(--muted);margin:0 0 26px}
+  .waveform{display:block;width:100%;height:auto;margin:6px 0 30px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--teal);
+    border-bottom:1px solid var(--line);margin:0 0 8px}
+  .stat{padding:18px 18px 16px;border-left:1px solid var(--line)}
+  .stat:first-child{border-left:none;padding-left:2px}
+  .stat .v{font-family:var(--serif);font-size:clamp(24px,3vw,34px);line-height:1.1;color:var(--teal-deep)}
+  .stat .l{font-size:14.5px;font-weight:600;margin-top:4px}
+  .stat .n{font-size:13.5px;color:var(--muted);line-height:1.45}
+
+  /* Sections */
+  section{padding-top:52px}
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(24px,3.4vw,32px);line-height:1.2;
+    margin:0 0 12px;max-width:32ch}
+  .lede{color:var(--muted);max-width:72ch;margin:0 0 22px;font-size:17px}
+  p{max-width:74ch}
+  .note{font-size:14.5px;color:var(--muted);max-width:74ch}
+  .callout{background:var(--teal-tint);border-left:4px solid var(--teal);border-radius:0 6px 6px 0;
+    padding:16px 20px;margin:22px 0;max-width:80ch}
+  .callout p{margin:0 0 8px}
+  .callout p:last-child{margin-bottom:0}
+  .callout .ct{font-weight:700;color:var(--teal-deep)}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
+    font-size:0.92em;background:var(--teal-tint);padding:1px 5px;border-radius:4px}
+
+  /* Pipeline */
+  .pipe{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:26px 0 8px}
+  .pstep{flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-radius:8px;
+    padding:16px 16px 14px;position:relative}
+  .pstep .k{font-family:var(--serif);font-size:22px;color:var(--teal);line-height:1}
+  .pstep h3{font-size:16.5px;margin:8px 0 6px;line-height:1.3}
+  .pstep p{font-size:14px;color:var(--muted);margin:0;line-height:1.5}
+  .pstep .tag{display:inline-block;margin-top:10px;font-size:12.5px;font-weight:600;color:var(--teal-deep);
+    border:1px solid var(--teal);border-radius:999px;padding:2px 9px}
+  .parrow{align-self:center;padding:0 7px;color:var(--teal);font-size:20px;font-weight:700;flex:0 0 auto}
+  @media (max-width:900px){
+    .pipe{flex-direction:column}
+    .parrow{transform:rotate(90deg);padding:5px 0;align-self:flex-start;margin-left:26px}
+    .stats{grid-template-columns:1fr 1fr}
+    .stat{border-left:none;border-top:1px solid var(--line);padding-left:2px}
+    .stat:nth-child(-n+2){border-top:none}
+  }
+  @media (max-width:520px){ .stats{grid-template-columns:1fr} .stat{border-top:1px solid var(--line)} .stat:first-child{border-top:none} }
+
+  /* Tables */
+  .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+  table{border-collapse:collapse;width:100%;font-size:15.5px}
+  caption{text-align:left;font-weight:600;padding:12px 16px 4px;font-size:15px}
+  th,td{padding:11px 16px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+  thead th{background:var(--teal-tint);color:var(--teal-deep);font-size:14px;font-weight:700;border-top:none}
+  tbody tr:first-child td{border-top:none}
+  td.r,th.r{text-align:right}
+  td.strong{font-weight:700}
+  .basis{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:0.02em;border-radius:4px;
+    padding:2px 8px;border:1px solid var(--ink);color:var(--ink);white-space:nowrap}
+  .basis.placeholder{border-style:dashed;color:var(--teal-deep);border-color:var(--teal)}
+  .total-row td{background:var(--paper);font-weight:700;border-top:2px solid var(--teal)}
+
+  /* Charts */
+  figure.chart{margin:0 0 10px;background:var(--surface);border:1px solid var(--line);
+    border-radius:8px;padding:20px 20px 10px}
+  figure.chart svg{width:100%;height:auto;display:block}
+  figcaption{font-size:14.5px;color:var(--muted);padding:10px 4px 8px;max-width:76ch}
+  .two-notes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+  @media (max-width:760px){.two-notes{grid-template-columns:1fr}}
+  .mini{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+  .mini h3{margin:0 0 6px;font-size:16px}
+  .mini p{margin:0;font-size:15px;color:var(--muted)}
+  .lat-bars{margin:18px 0 6px}
+  .lat-row{display:grid;grid-template-columns:190px 1fr 92px;gap:12px;align-items:center;margin:0 0 9px;font-size:14.5px}
+  .lat-row .lbl{color:var(--ink)}
+  .lat-track{background:var(--teal-tint);border-radius:4px;height:16px;overflow:hidden}
+  .lat-fill{height:100%;background:var(--teal);border-radius:4px;min-width:2px}
+  .lat-row .val{text-align:right;font-weight:600}
+  @media (max-width:640px){.lat-row{grid-template-columns:130px 1fr 80px}}
+  .bud-row{display:grid;grid-template-columns:170px 1fr 150px;gap:12px;align-items:center;margin:0 0 9px;font-size:14.5px}
+  .bud-track{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:4px;height:16px}
+  .bud-seg{position:absolute;top:2px;bottom:2px;background:var(--teal);opacity:0.45;border-radius:3px}
+  .bud-mid{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--teal-deep);border-radius:2px}
+  .bud-row .val{font-weight:600;text-align:right}
+  @media (max-width:640px){.bud-row{grid-template-columns:120px 1fr 118px}}
+
+  /* Risks + recommended */
+  .risk-list{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+  @media (max-width:760px){.risk-list{grid-template-columns:1fr}}
+  .risk{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--teal);
+    border-radius:8px;padding:18px 20px}
+  .risk h3{margin:0 0 8px;font-size:17px}
+  .risk p{margin:0;font-size:15.5px;color:var(--muted)}
+  .risk .tag{display:inline-block;margin-bottom:10px;font-size:12.5px;font-weight:700;color:var(--teal-deep);
+    border:1px solid var(--teal);border-radius:999px;padding:2px 9px}
+  .steps{margin:14px 0;padding-left:22px}
+  .steps li{margin-bottom:8px;max-width:74ch}
+
+  /* Framework mapping + diagrams */
+  figure.chart svg.fwsvg{width:100%;height:auto}
+  .fw-cap{font-size:15px}
+  .fw-cap li{margin-bottom:6px;max-width:76ch}
+
+  footer{margin-top:64px;border-top:1px solid var(--line);padding-top:22px;
+    font-size:14px;color:var(--muted)}
+  footer .disclaimer{background:var(--teal-tint);border-radius:8px;padding:14px 18px;color:var(--ink)}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  @media print{header.top,.status-banner{display:none} body{font-size:12pt} .wrap{max-width:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#top">DAIC-WOZ in 5–10 seconds of voice</a>
+    <nav aria-label="Sections">
+      <a href="#pipeline">Pipeline</a>
+      <a href="#frameworks">Frameworks &amp; diagrams</a>
+      <a href="#parallelism">Parallelism</a>
+      <a href="#accuracy">Accuracy vs clip length</a>
+      <a href="#strategy">Accuracy strategy</a>
+      <a href="#latency">Latency</a>
+      <a href="#training">Training time</a>
+      <a href="#dataset">Dataset download</a>
+      <a href="#recommended">Recommended config</a>
+      <a href="#risks">Honest limits</a>
+      <a href="#agents">Agent map</a>
+    </nav>
+  </div>
+</header>
+
+<div class="status-banner" role="note">
+  <div class="in"><strong>Data status:</strong> FINAL integrated report (Round-3: W1 parallel pipeline + W2 UI/serving/tests/HTML integrated). Dataset sizes MEASURED by A1 (189 HTTP HEADs); latency and compute primitives MEASURED by A3/A4 on this machine (synthetic clips, random-weight SSL architecture); serving post-fix MEASURED by W2-B; parallelism budgets/ETAs per W1-D plan (MEASURED primitives, ESTIMATE compositions). Accuracy ranges are A2 extrapolations anchored to fetched literature, labelled per row. No real-audio training has been run yet (synthetic only; gated on USC agreement confirmation). &nbsp;·&nbsp; 10 Dec 2026 — Round-3 final (W1/W2 waves integrated)</div>
+</div>
+
+<main class="wrap" id="top">
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>DAIC-WOZ in 5–10 seconds of voice</h1>
+    <p class="subtitle">End-to-end plan for participant speech — maximum accuracy per second of audio, minimum latency, honest limits.</p>
+    <p class="goal">Predict P(PHQ-8 ≥ 10) from 5–10 seconds of participant voice, as fast as possible, without leakage and without clinical claims.</p>
+    <p class="meta-line">Dataset source: <a href="https://dcapswoz.ict.usc.edu/wwwdaicwoz/">https://dcapswoz.ict.usc.edu/wwwdaicwoz/</a></p>
+    <svg class="waveform" viewBox="0 0 960 72" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0 36 L30 36 L38 18 L46 36 L60 36 L68 52 L76 30 L90 36 L140 36 L148 10 L156 36 L168 36 L176 58 L186 24 L200 36 L260 36 L268 20 L278 36 L292 36 L300 54 L312 28 L326 36 L400 36 L408 14 L418 36 L432 36 L440 50 L452 32 L466 36 L540 36 L548 22 L558 36 L574 36 L584 60 L596 26 L610 36 L680 36 L690 16 L702 36 L716 36 L726 52 L738 30 L752 36 L820 36 L830 24 L840 36 L856 36 L866 56 L878 28 L892 36 L960 36"
+        fill="none" stroke="#1E7A46" stroke-width="2" opacity="0.55"/>
+    </svg>
+    <p>One-path plan: confirm USC access terms, fetch only the audio+transcript entries of the train+dev zips (range requests, ~5.7 GB estimated instead of 67.6 GB — if terms permit whole-record audio-only handling; otherwise stream full zips and delete after extraction), extract pinned-backend features + frozen SSL embeddings on the RTX 4070, train participant-level heads, and serve 5–10 s clips with pooled, calibrated probabilities in well under a second. Download is the critical path on the full-zip route; compute is minutes. Screening proxy only — not a diagnosis.</p>
+    <div class="stats">
+      <div class="stat"><div class="v num">5–10 s</div><div class="l">audio per screen</div><div class="n">Target clip. Pooling more windows is the biggest accuracy lever (A2).</div></div>
+<div class="stat"><div class="v num">~40 ms</div><div class="l">warm fused latency / 5 s</div><div class="n">ESTIMATE from MEASURED parts (A3): classical extract ~33 ms + SSL fp16 GPU 4.5 ms. Predictor post-fix (W2-B): 51.91/52.86 ms measured (synthetic, contended) — resolver-side single candidate, no per-call reload.</div></div>
+<div class="stat"><div class="v num">AUC 0.578</div><div class="l">honest anchor</div><div class="n">Best official-split GitHub full-interview result (fetched, Round 1). Expect near this, not 96%.</div></div>
+<div class="stat"><div class="v num">~10–14 min</div><div class="l">S1 end-to-end ETA</div><div class="n">ESTIMATE composition @100 Mbps via range path (Round-3 parallel plan; MEASURED primitives). Full-zip: 95–120 min @100 Mbps. Machine-only speedup 1.8–2.5×.</div></div>
+    </div>
+  </div>
+
+  <!-- Pipeline -->
+  <section id="pipeline">
+    <h2>End-to-end pipeline</h2>
+    <p class="lede">One path from the USC dataset to a probability from 5–10 seconds of
+      participant voice. Participant speech only — never the interviewer ("Ellie"), never
+      gender as a feature, and the participant is always the split key.</p>
+    <div class="pipe">
+      <div class="pstep"><div class="k">1</div><h3>Access &amp; download</h3><p>GATING: confirm USC DAIC agreement scope first. Then range-fetch ONLY _AUDIO.wav + _TRANSCRIPT.csv entries (CRC-verified) — extraction hard-capped at 10 GB, wavs transient (deleted after featurizing); or full-zip streaming fallback (one zip at a time, extract whitelist, delete zip). Final package copied to pen drive with SHA256 check.</p><span class="tag">A1 · train+dev 67.58 GB full / ~5.66 GB range-est · cap 10 GB</span></div>
+<span class="parrow" aria-hidden="true">&#8594;</span>
+<div class="pstep"><div class="k">2</div><h3>Slice participant turns</h3><p>Transcript timestamps, Participant speaker only (never Ellie); drop scrubbed_entry, &lt;1 s and xxx-only turns, near-zero slices; 50 ms pad. Flag bad sessions 318/321/341/362 (sync), 373/444, 451/458/480 — flagged, not dropped.</p><span class="tag">no Ellie · no gender feature</span></div>
+<span class="parrow" aria-hidden="true">&#8594;</span>
+<div class="pstep"><div class="k">3</div><h3>Features &amp; embeddings</h3><p>Pin the numpy-fallback 119-feature backend (do NOT install librosa mid-project: pyin switches values and is 10–100× slower, A4 R3). Train on 10 s windows (stride 5 s) + random 5 s subcrops; frozen WavLM-8/HuBERT-10/wav2vec2-8 embeddings, GPU fp16.</p><span class="tag">A2/A3 · 33 ms extract + 4.5 ms SSL per 5 s</span></div>
+<span class="parrow" aria-hidden="true">&#8594;</span>
+<div class="pstep"><div class="k">4</div><h3>Heads</h3><p>Participant-level logistic/SVM/RF (PHQ≥10 recomputed from score; ID 409 fix) + PHQ regression vs train-mean baseline. Threshold and per-budget calibrators fitted on train-CV/dev-OOF only — never test (official test CSV is unlabelled).</p><span class="tag">107 train / 35 dev · GroupKFold by participant</span></div>
+<span class="parrow" aria-hidden="true">&#8594;</span>
+<div class="pstep"><div class="k">5</div><h3>Ensemble &amp; pool</h3><p>≥5-seed bagged heads, late-fuse calibrated probabilities, mean-logit pooling across windows. Uncertain bands by budget tier: 1×5 s [0.28, 0.72], 1×10 s [0.32, 0.68], pooled [0.35, 0.65].</p><span class="tag">A2 · pooling substitutes for clip length</span></div>
+<span class="parrow" aria-hidden="true">&#8594;</span>
+<div class="pstep"><div class="k">6</div><h3>5–10 s inference</h3><p>Clip in → depression probability + label + sentiment proxy + disclaimer out, warm. Keep the predictor warm (cold: torch import ~1.3 s, SSL build ~6.2 s one-time). Resolver waste fixed in Wave 2 (see Parallelism).</p><span class="tag">A3 · served ~52 ms/5 s post-fix (synthetic, W2-B); ~40 ms fused est.</span></div>
+    </div>
+    <div class="callout">
+      <p><span class="ct">The pooling distinction that matters.</span> A single 5–10s clip is a
+        weak screening signal on its own. Pooling many 5–10s windows from the same interview
+        into one participant-level score is legitimate, uses the same model, and is far more
+        accurate. This report keeps the two claims separate everywhere.</p>
+    </div>
+  </section>
+
+  <!-- Framework mapping + diagrams -->
+  <section id="frameworks">
+    <h2>Framework mapping — why this stack, and only this stack</h2>
+    <p class="lede">One framework per stage, chosen against four hard criteria measured on this machine:
+      it must work at <strong>N=107 speakers</strong> without leaking, answer a 5–10s clip in <strong>&lt;1s warm</strong>,
+      run <strong>offline</strong> on the RTX 4070 laptop, and stay <strong>auditable</strong> (splits, labels, extraction) —
+      because with 107 speakers and a ±0.20 dev AUC interval, an opaque stack cannot be trusted.
+      Every row below says what was <em>rejected</em> and why. Latency/size numbers are the A1/A3/A4 measurements from the sections below.</p>
+
+    <figure class="chart">
+      <svg class="fwsvg" viewBox="0 0 1080 372" role="img" aria-label="Serving architecture diagram: one clip goes through slicing, then three parallel framework branches (NumPy classical features, PyTorch frozen SSL, stdlib text lexicon), then sklearn heads, calibration and pooling, to the contract output.">
+        <defs><marker id="fw-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1E7A46"/></marker></defs>
+        <rect x="14" y="150" width="152" height="72" rx="9" fill="#FFFFFF" stroke="#1E7A46" stroke-width="2"/>
+        <text x="90" y="180" text-anchor="middle" font-size="16" font-weight="700" fill="#1C2420">5–10 s voice</text>
+        <text x="90" y="202" text-anchor="middle" font-size="13" fill="#5F6B66">WAV clip in</text>
+        <rect x="206" y="150" width="170" height="72" rx="9" fill="#E4F0E7" stroke="#1E7A46" stroke-width="2"/>
+        <text x="291" y="178" text-anchor="middle" font-size="15" font-weight="700" fill="#1C2420">Slice / VAD</text>
+        <text x="291" y="199" text-anchor="middle" font-size="12.5" fill="#5F6B66">NumPy · participant-only</text>
+        <text x="291" y="216" text-anchor="middle" font-size="12.5" fill="#5F6B66">never Ellie audio</text>
+        <rect x="436" y="18" width="308" height="78" rx="9" fill="#FFFFFF" stroke="#1E7A46" stroke-width="2"/>
+        <text x="450" y="44" font-size="15" font-weight="700" fill="#1C2420">A · Classical features — NumPy (pinned)</text>
+        <text x="450" y="65" font-size="12.5" fill="#5F6B66">119 MFCC/mel/chroma/F0/pause functionals · ~33 ms / 5 s measured</text>
+        <text x="450" y="83" font-size="12.5" fill="#14532D" font-weight="700">→ scikit-learn LR head (~2 ms)</text>
+        <rect x="436" y="142" width="308" height="78" rx="9" fill="#FFFFFF" stroke="#1E7A46" stroke-width="2"/>
+        <text x="450" y="168" font-size="15" font-weight="700" fill="#1C2420">B · Frozen SSL — PyTorch + HF Transformers</text>
+        <text x="450" y="189" font-size="12.5" fill="#5F6B66">wav2vec2-base, blocks 8+10, GPU fp16 · 4.5 ms / 5 s measured (arch)</text>
+        <text x="450" y="207" font-size="12.5" fill="#14532D" font-weight="700">→ scikit-learn head on pooled embeddings</text>
+        <rect x="436" y="266" width="308" height="78" rx="9" fill="#F3F5F1" stroke="#5F6B66" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <text x="450" y="292" font-size="15" font-weight="700" fill="#1C2420">C · Text sentiment — stdlib lexicon (optional)</text>
+        <text x="450" y="313" font-size="12.5" fill="#5F6B66">participant transcript only · 0.07 ms · offline, no download</text>
+        <text x="450" y="331" font-size="12.5" fill="#5F6B66">Whisper ASR deferred (unmeasured, not installed)</text>
+        <rect x="790" y="128" width="262" height="116" rx="9" fill="#E4F0E7" stroke="#1E7A46" stroke-width="2"/>
+        <text x="804" y="154" font-size="15" font-weight="700" fill="#1C2420">Calibrate + pool (NumPy)</text>
+        <text x="804" y="176" font-size="12.5" fill="#5F6B66">per-budget calibrator (dev-OOF)</text>
+        <text x="804" y="194" font-size="12.5" fill="#5F6B66">mean-logit pooling over windows</text>
+        <text x="804" y="212" font-size="12.5" fill="#5F6B66">uncertain band by tier</text>
+        <text x="804" y="232" font-size="12.5" font-weight="700" fill="#14532D">→ CONTRACT JSON + disclaimer</text>
+        <path d="M166 186 L200 186" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#fw-arrow)"/>
+        <path d="M376 172 L406 172 L406 57 L430 57" fill="none" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#fw-arrow)"/>
+        <path d="M376 186 L430 186" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#fw-arrow)"/>
+        <path d="M376 200 L406 200 L406 305 L430 305" fill="none" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#fw-arrow)"/>
+        <path d="M744 57 L921 57 L921 122" fill="none" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#fw-arrow)"/>
+        <path d="M744 181 L784 181" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#fw-arrow)"/>
+        <path d="M744 305 L921 305 L921 250" fill="none" stroke="#5F6B66" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#fw-arrow)"/>
+      </svg>
+      <figcaption><strong>Serving diagram.</strong> Three framework branches answer in parallel; B (frozen SSL) and A (classical) both feed the calibrated depression score, C (text) only fills sentiment. Fused warm target ≈40 ms per 5s clip (ESTIMATE from measured parts, A3); after the Wave-2 serving-hygiene fix the predictor serves A at ~52 ms per 5 s (MEASURED, synthetic, contended box — see <a href="#parallelism">Parallelism</a>), because the deep head is not trained yet and stays gated off.</figcaption>
+    </figure>
+
+    <figure class="chart">
+      <svg class="fwsvg" viewBox="0 0 1080 330" role="img" aria-label="Training and data flow diagram with a 10 gigabyte extraction cap, a dev gate for fine-tuning, and a final pen-drive package step.">
+        <defs><marker id="fw-arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1E7A46"/></marker></defs>
+        <polygon points="92,28 172,82 92,136 12,82" fill="#E4F0E7" stroke="#1E7A46" stroke-width="2"/>
+        <text x="92" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#1C2420">USC access</text>
+        <text x="92" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="#1C2420">confirmed?</text>
+        <rect x="208" y="42" width="196" height="80" rx="9" fill="#FFFFFF" stroke="#1E7A46" stroke-width="2"/>
+        <text x="306" y="68" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1C2420">Range-fetch audio entries</text>
+        <text x="306" y="88" text-anchor="middle" font-size="12.5" fill="#5F6B66">stdlib + HTTP Range · CRC32/SHA256</text>
+        <text x="306" y="106" text-anchor="middle" font-size="12.5" fill="#5F6B66">_AUDIO.wav + _TRANSCRIPT.csv only</text>
+        <rect x="440" y="42" width="196" height="80" rx="9" fill="#E4F0E7" stroke="#1E7A46" stroke-width="2.5"/>
+        <text x="538" y="68" text-anchor="middle" font-size="14.5" font-weight="700" fill="#14532D">Extraction cap ≤ 10 GB</text>
+        <text x="538" y="88" text-anchor="middle" font-size="12.5" fill="#5F6B66">transfer ≈5.66 GB est. (train+dev)</text>
+        <text x="538" y="106" text-anchor="middle" font-size="12.5" fill="#5F6B66">wavs transient → features persist</text>
+        <rect x="672" y="42" width="196" height="80" rx="9" fill="#FFFFFF" stroke="#1E7A46" stroke-width="2"/>
+        <text x="770" y="68" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1C2420">Windows + caches</text>
+        <text x="770" y="88" text-anchor="middle" font-size="12.5" fill="#5F6B66">10 s stride-5 · NumPy features</text>
+        <text x="770" y="106" text-anchor="middle" font-size="12.5" fill="#5F6B66">+ PyTorch fp16 embeddings</text>
+        <polygon points="962,28 1042,82 962,136 882,82" fill="#E4F0E7" stroke="#1E7A46" stroke-width="2"/>
+        <text x="962" y="76" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1C2420">SSL beats</text>
+        <text x="962" y="94" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1C2420">classical?</text>
+        <rect x="440" y="196" width="300" height="76" rx="9" fill="#FFFFFF" stroke="#1E7A46" stroke-width="2"/>
+        <text x="590" y="224" text-anchor="middle" font-size="15" font-weight="700" fill="#1C2420">Heads · scikit-learn CV + dev curve</text>
+        <text x="590" y="246" text-anchor="middle" font-size="12.5" fill="#5F6B66">≥5 seeds · per-budget calibration · no test labels</text>
+        <text x="590" y="264" text-anchor="middle" font-size="12.5" fill="#5F6B66">Gate decides S1 frozen probe vs S2 fine-tune</text>
+        <rect x="790" y="196" width="262" height="76" rx="9" fill="#E4F0E7" stroke="#1E7A46" stroke-width="2"/>
+        <text x="921" y="224" text-anchor="middle" font-size="15" font-weight="700" fill="#1C2420">Package ≤10 GB → pen drive</text>
+        <text x="921" y="246" text-anchor="middle" font-size="12.5" fill="#5F6B66">features + embeddings + joblib models</text>
+        <text x="921" y="264" text-anchor="middle" font-size="12.5" fill="#5F6B66">+ manifests/metrics/report · SHA256 verify</text>
+        <path d="M172 82 L202 82" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#fw-arrow2)"/>
+        <path d="M404 82 L434 82" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#fw-arrow2)"/>
+        <path d="M636 82 L666 82" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#fw-arrow2)"/>
+        <path d="M868 82 L876 82" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#fw-arrow2)"/>
+        <path d="M962 136 L962 168 L770 168 L770 190" fill="none" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#fw-arrow2)"/>
+        <path d="M740 234 L784 234" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#fw-arrow2)"/>
+        <text x="92" y="160" text-anchor="middle" font-size="12.5" fill="#5F6B66">No → stop (no agreement, no audio)</text>
+        <text x="962" y="160" text-anchor="middle" font-size="12.5" fill="#5F6B66">No → ship classical · Yes → frozen probe may ship</text>
+      </svg>
+      <figcaption><strong>Training / data-flow diagram.</strong> Two gates protect everything downstream: the access gate (legality) and the dev gate (SSL must beat classical on identical participant splits before any fine-tuning). Extraction is capped at <strong>10 GB</strong> — see the budget box below. The last step copies the ≤10 GB working package to a pen drive with checksum verification.</figcaption>
+    </figure>
+
+    <div class="table-scroll">
+      <table>
+        <caption>Framework mapping — one chosen framework per stage, why it wins here, and what was rejected</caption>
+        <thead><tr><th style="width:15%">Stage</th><th style="width:24%">Chosen — only this</th><th style="width:30%">Why this one (evidence on this machine)</th><th style="width:31%">Why not the alternative</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">Download &amp; ingest</td><td>Python stdlib (<code>urllib</code>/curl Range + <code>zipfile</code>), custom <code>src/data/loader.py</code></td><td>Server returns 206 Range on all 189 files (A1 MEASURED); per-entry CRC32/SHA256 control, resumable, zero extra deps, offline. Enables the 5.66 GB audio-only transfer.</td><td><code>wget</code>/aria2 bulk pulls all 91.94 GB incl. 84% OpenFace-HOG waste with no entry-level CRC. HF/Kaggle mirrors rejected: licence/provenance unclear and include the labelled test trap.</td></tr>
+          <tr><td class="strong">Labels &amp; splits</td><td>Custom stdlib loader + scikit-learn <code>GroupKFold</code></td><td>Recomputes PHQ≥10 from score (fixes ID 409), pins split filenames, participant-disjoint by construction; ~40 lines, fully auditable.</td><td>Random row/segment splits (the usual notebook default) are exactly the leakage that inflates papers to 96%. HF <code>datasets</code> adds a dependency and hides label provenance.</td></tr>
+          <tr><td class="strong">Acoustic features</td><td><strong>NumPy fallback extractor (pinned)</strong>, <code>src/features/audio_features.py</code> — 119 functionals</td><td>MEASURED 33 ms (5s) / 65 ms (10s), identical feature names on both backends, no install. F0 by autocorrelation is deterministic.</td><td><strong>librosa rejected for now:</strong> merely installing it switches F0 to <code>pyin</code> → different values + ESTIMATE 10–100× slower, silently invalidating trained heads (A4 R3). openSMILE/eGeMAPSv02 rejected: external binary, unmeasured here; COVAREP is indexed but not featurized in v1.</td></tr>
+          <tr><td class="strong">Speech encoder</td><td><strong>PyTorch 2.7 + HuggingFace Transformers</strong>, frozen <code>wav2vec2-base</code> (HuBERT/WavLM behind the same interface), GPU fp16</td><td>Torch+CUDA already installed and verified (A3); fp16 forward MEASURED 4.5 ms/5s random-weight arch; Round-1 anchor (Sepideh) and Wu block-8/10 evidence use exactly this family; one-line swap to HuBERT/WavLM for ensemble diversity.</td><td>TensorFlow/Keras: a second heavy CUDA stack for zero measured gain. JAX: immature HF-audio serving here. Whisper encoder: ASR-oriented, unmeasured. End-to-end fine-tune first: rejected — N=107 cannot support it (gate in diagram 2).</td></tr>
+          <tr><td class="strong">Heads (depression)</td><td><strong>scikit-learn</strong> — LogisticRegression default; SVM/RF/HistGradientBoosting in code</td><td>N=107 tabular rows: regularised linear heads train in ~0.6s CV (A4 MEASURED), give calibrated probabilities, deterministic seeds; head itself ~2 ms served.</td><td>XGBoost/LightGBM: optional only — extra deps, overfit risk at N=107; ship only if it beats LR on dev. Deep MLP/CNN head: literature shows F1=0 collapses; the in-repo MelCNN is kept as a diversity branch, not the primary (CPU log-mel dominates, A3).</td></tr>
+          <tr><td class="strong">Text sentiment</td><td>Stdlib lexicon (now) + optional lazy DistilBERT; participant turns only</td><td>Works offline with zero downloads at 0.07 ms (A3 MEASURED); negation-aware; fills sentiment only, never depression (Ellie-text leak: 87.8% macro-F1 shortcut, Round 1).</td><td>Whisper ASR deferred: not installed, latency UNMEASURED (ESTIMATE 100–1000 ms) — add only behind the ≥20-word gate. TF-IDF/SBERT depression classifier is Tier-3 future work, not v1.</td></tr>
+          <tr><td class="strong">Evaluation &amp; audit</td><td>scikit-learn metrics + custom <code>src/evaluation</code> audit (split overlap, mean-predictor R², budget curve)</td><td>The failure modes here are DAIC-specific (Ellie leak, ID-409 label error, labelled test file, segment leakage) — no generic metrics library checks them.</td><td><code>torchmetrics</code> alone rejected: fine for AUC arithmetic, blind to every leakage trap above. MLflow/W&amp;B rejected: server + privacy overhead for a local, offline project — JSON manifests/metrics are the record.</td></tr>
+          <tr><td class="strong">Serving &amp; UI</td><td><strong>Streamlit</strong> app + <code>predict.py</code> CLI emitting the CONTRACT JSON; joblib models, fp16 <code>.npy</code> caches</td><td>Already built and tested (68 tests pass); guarded imports degrade gracefully offline; single-user local demo is the actual use case; warm latency ≪1s.</td><td>Gradio/FastAPI+React rejected for v1: a second service stack to maintain for no user benefit. ONNX Runtime deferred: package missing here, A3 expects only ~0.7–1.3× at batch-1 — revisit only if serving scale grows. int8 quantisation deferred: drift risk, unnecessary under 1s.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <p><span class="ct">Extraction cap: ≤10 GB — nothing like the 150 GB naïve path.</span></p>
+      <ul class="fw-cap">
+        <li><strong>Whitelist:</strong> extract only <code>_AUDIO.wav</code> + <code>_TRANSCRIPT.csv</code> per participant (skip COVAREP/FORMANT/HOG entirely in v1 — the model never uses them). Range transfer for all train+dev ≈5.66 GB compressed (ESTIMATE, 8.37% entry fraction measured on ID 300; CD-census step re-measures per file before bulk use).</li>
+        <li><strong>Transient, not stored:</strong> each participant wav (~30–60 MB) lives only until its windows are featurized/embedded, then is deleted. Persistent disk is tiny: <code>features.csv</code> (142×119 floats), fp16 embedding cache (~10 MB for ~6,390 windows), joblib models, JSON manifests/metrics. Corrected Round-3 figures (W1-D): cumulative extracted audio would total <strong>10.96 GiB</strong> and peak at <strong>~11.9 GiB incl. one transient zip if wavs were kept — over the cap</strong>; the cap-compliant path deletes each wav at the per-participant join (after features <em>and</em> embeddings ack it), so in-flight peak stays ≤~4 GiB ESTIMATE (0.62 GiB of in-flight wavs at 8-wide). See <a href="#parallelism">Parallelism</a> §4–5.</li>
+        <li><strong>Pen-drive package (final step):</strong> copy the working package — processed features/embeddings, <code>models/*.joblib</code>, manifests, metrics JSON, this report + plan — to the pen drive (≤10 GB, fits any ≥16 GB drive), verify with the SHA256 manifest, then eject. Raw participant audio stays on this machine under the USC agreement; the drive carries the derived, reproducible package. Keep both copies checksum-identical; re-copy is just <code>cp -r</code> + <code>sha256sum -c</code>.</li>
+        <li><strong>If Range extraction is not permitted</strong> by the agreement: same whitelist rule applied locally — full zip downloads one participant at a time (67.58 GB total transfer, ~1.5 h @100 Mbps), audio entries extracted, zip deleted immediately. Extraction on disk is still ≤10 GB; only transfer grows.</li>
+      </ul>
+    </div>
+    <p class="note">Framework versions are pinned by environment, not by hope: system Python has torch 2.7.1+cu118 + transformers (A3/A4 measured there); the conda py3.13 env has numpy/scikit-learn and deliberately no librosa/torch (A4). Train and serve a given model in one env with one feature backend — backend mixing is the single easiest way to silently corrupt this pipeline.</p>
+  </section>
+
+  <!-- Heavy parallelism (Round-3, W2-D) -->
+  <section id="parallelism">
+    <h2>Heavy parallelism — how the work is fanned out</h2>
+    <p class="lede">Round-3 turns the one-path plan into a bounded, checkpointed DAG. Parallelism is applied
+      only where it buys wall-clock without buying risk: participant-sharded IO and CPU pools, one GPU stream,
+      and parallel seed/draw cells — while the decisions that protect the science (calibration freeze, the
+      adoption gate, final verification) stay serial by design. Budgets come from
+      <code>analysis_v3/parallel_plan.md</code> (W1-D, incl. the Fix-Round-1 appendix) and its machine-readable
+      twin <code>analysis_v3/resource_budget.json</code>; every total below is labelled MEASURED (timed on this
+      machine) or ESTIMATE (arithmetic from stated assumptions). This machine has 22 cores but only ~1.4 GiB RAM
+      available under the desktop load, so the resource guard currently says STOP — the pools below are ceilings
+      for when RAM frees up, not permissions to launch today.</p>
+
+    <div class="callout">
+      <p><span class="ct">Live status (honest).</span> Pipeline built and synthetic-tested; <strong>no participant
+        audio has been downloaded and no real training has run</strong> — real extraction/training stays gated on
+        USC agreement confirmation (or a user-supplied local copy via <code>$DAIC_WOZ_PATH</code>). Synthetic suites
+        by name: <code>test_parallel_extract</code>, <code>test_parallel_windows</code>, <code>test_parallel_training</code>,
+        <code>test_e2e_parallel</code>, <code>test_ui_theme</code>; counts documented in-repo:
+        <code>test_resource_guard</code> 30 passed (parallel_plan §2) and <code>test_predictor_hygiene</code> 17 tests
+        (serving_benchmark §4). Serving after the Wave-2 hygiene fix, same synthetic 5 s clip, warm median-of-5:
+        BEFORE <strong>105.50 ms</strong> → AFTER <strong>51.91 / 52.86 ms</strong> (two runs, contended box), with
+        1 classical load per 3 predictor calls and 0 discarded deep-heuristic calls — i.e. a <em>resolver-side single
+        candidate, no per-call reload</em> (the mtime-cached classical loader is used; no process-wide
+        single-object guarantee is claimed). Deep tier remains gated off until a trained deep artifact + loader exist.</p>
+    </div>
+
+    <figure class="chart">
+      <svg class="fwsvg" viewBox="0 0 1080 562" role="img" aria-label="Parallelism DAG: access gate, CD census and range download feed windows; features on a CPU pool and embeddings on a single GPU run in parallel per participant; then sequentially seed heads, per-tier calibrators with serial freeze, budget draws, and the serial adoption gate; a passed gate branches to gated S2 fine-tuning on one GPU; serving fix, UI and tests, and the serial pen-drive package complete the flow.">
+        <defs>
+          <marker id="par-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1E7A46"/></marker>
+          <pattern id="par-hatch" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#F3F5F1"/><line x1="0" y1="0" x2="0" y2="9" stroke="#14532D" stroke-width="2.2"/></pattern>
+        </defs>
+        <!-- Row 1: gate -> census -> download -> windows -->
+        <rect x="14" y="22" width="168" height="60" rx="9" fill="url(#par-hatch)" stroke="#14532D" stroke-width="2.5"/>
+        <text x="98" y="48" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1C2420">0 · Access gate ★</text>
+        <text x="98" y="69" text-anchor="middle" font-size="12" fill="#5F6B66">USC agreement (human)</text>
+        <rect x="214" y="22" width="180" height="60" rx="9" fill="#E4F0E7" stroke="#1E7A46" stroke-width="2"/>
+        <text x="304" y="48" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1C2420">1 · CD census ∥8 IO</text>
+        <text x="304" y="69" text-anchor="middle" font-size="12" fill="#5F6B66">per-file sizes · ≤10 MB total</text>
+        <rect x="426" y="22" width="196" height="60" rx="9" fill="#E4F0E7" stroke="#1E7A46" stroke-width="2"/>
+        <text x="524" y="48" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1C2420">2 · Range download ∥8 IO</text>
+        <text x="524" y="69" text-anchor="middle" font-size="12" fill="#5F6B66">whitelist only · CRC/SHA verify</text>
+        <rect x="654" y="22" width="180" height="60" rx="9" fill="#FFFFFF" stroke="#1E7A46" stroke-width="2"/>
+        <text x="744" y="48" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1C2420">3 · Windows</text>
+        <text x="744" y="69" text-anchor="middle" font-size="12" fill="#5F6B66">participant turns only</text>
+        <path d="M182 52 L208 52" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#par-arrow)"/>
+        <path d="M394 52 L420 52" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#par-arrow)"/>
+        <path d="M622 52 L648 52" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#par-arrow)"/>
+        <!-- Split to parallel branches -->
+        <path d="M744 82 L744 116 L194 116" fill="none" stroke="#1E7A46" stroke-width="2.5"/>
+        <path d="M194 116 L194 138" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#par-arrow)"/>
+        <path d="M744 116 L744 138" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#par-arrow)"/>
+        <!-- Row 2: features ∥ embeddings -->
+        <rect x="14" y="144" width="360" height="76" rx="9" fill="#E4F0E7" stroke="#1E7A46" stroke-width="2"/>
+        <text x="28" y="172" font-size="15" font-weight="700" fill="#1C2420">4a · Features ∥ CPU pool</text>
+        <text x="28" y="194" font-size="12.5" fill="#5F6B66">8 processes prod · 4 half-tier · 0 STOP</text>
+        <text x="28" y="212" font-size="12.5" fill="#5F6B66">119 features · ~150 MB/worker ESTIMATE</text>
+        <rect x="564" y="144" width="360" height="76" rx="9" fill="url(#par-hatch)" stroke="#14532D" stroke-width="2.5"/>
+        <text x="578" y="172" font-size="15" font-weight="700" fill="#1C2420">4b · Embeddings ★ 1 GPU process</text>
+        <text x="578" y="194" font-size="12.5" fill="#1C2420">B=16 fp16 · CPU prefetch queue depth 2</text>
+        <text x="578" y="212" font-size="12.5" fill="#1C2420">feature pool drops 8→4 while GPU runs</text>
+        <!-- Join -->
+        <path d="M194 220 L194 244 L744 244" fill="none" stroke="#1E7A46" stroke-width="2.5"/>
+        <path d="M744 220 L744 244" stroke="#1E7A46" stroke-width="2.5"/>
+        <path d="M164 244 L164 272" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#par-arrow)"/>
+        <text x="744" y="266" font-size="12" fill="#5F6B66">join per participant → wav deleted (≤10 GB cap)</text>
+        <!-- Row 3: sequential chain heads -> calibrators -> draws (parallel within each stage) -->
+        <rect x="14" y="278" width="300" height="68" rx="9" fill="#E4F0E7" stroke="#1E7A46" stroke-width="2"/>
+        <text x="28" y="306" font-size="15" font-weight="700" fill="#1C2420">5 · Seed-ensemble heads ∥≤4 CPU</text>
+        <text x="28" y="328" font-size="12.5" fill="#5F6B66">(model,seed,+hashes) · ≥5 seeds · classical ∥ probe</text>
+        <rect x="344" y="278" width="300" height="68" rx="9" fill="#E4F0E7" stroke="#1E7A46" stroke-width="2"/>
+        <text x="358" y="306" font-size="15" font-weight="700" fill="#1C2420">6 · Calibrators ∥≤4 tiers</text>
+        <text x="358" y="328" font-size="12.5" fill="#5F6B66">fit per tier → serial freeze · train-CV/dev-OOF only</text>
+        <rect x="674" y="278" width="292" height="68" rx="9" fill="#E4F0E7" stroke="#1E7A46" stroke-width="2"/>
+        <text x="688" y="306" font-size="15" font-weight="700" fill="#1C2420">7 · Budget draws ∥≤4 workers</text>
+        <text x="688" y="328" font-size="12.5" fill="#5F6B66">(budget,draw,seed) · frozen probs only</text>
+        <path d="M314 312 L338 312" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#par-arrow)"/>
+        <path d="M644 312 L668 312" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#par-arrow)"/>
+        <!-- Draws feed the serial adoption gate -->
+        <path d="M820 346 L820 370 L189 370" fill="none" stroke="#1E7A46" stroke-width="2.5"/>
+        <path d="M189 370 L189 382" stroke="#14532D" stroke-width="2.5" marker-end="url(#par-arrow)"/>
+        <!-- Row 4: serial gate -> serving -> UI/tests -> pendrive -->
+        <rect x="14" y="388" width="350" height="62" rx="9" fill="#14532D" stroke="#14532D" stroke-width="2"/>
+        <text x="189" y="414" text-anchor="middle" font-size="14.5" font-weight="700" fill="#FFFFFF">8 · Calibration freeze + adoption gate ★ SERIAL</text>
+        <text x="189" y="434" text-anchor="middle" font-size="12" fill="#E4F0E7">threshold from train-CV/dev-OOF · never test, never 0.5</text>
+        <rect x="396" y="388" width="220" height="62" rx="9" fill="#F3F5F1" stroke="#5F6B66" stroke-width="1.8" stroke-dasharray="7 4"/>
+        <text x="506" y="414" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1C2420">9 · Serving fix</text>
+        <text x="506" y="434" text-anchor="middle" font-size="12" fill="#5F6B66">plumbing ∥ stages 4–8</text>
+        <rect x="648" y="388" width="190" height="62" rx="9" fill="#FFFFFF" stroke="#1E7A46" stroke-width="2"/>
+        <text x="743" y="414" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1C2420">10 · UI + tests</text>
+        <text x="743" y="434" text-anchor="middle" font-size="12" fill="#5F6B66">sequential shards</text>
+        <rect x="870" y="388" width="196" height="62" rx="9" fill="url(#par-hatch)" stroke="#14532D" stroke-width="2.5"/>
+        <text x="968" y="414" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1C2420">11 · Pendrive ★ serial</text>
+        <text x="968" y="434" text-anchor="middle" font-size="12" fill="#1C2420">write + SHA256 verify</text>
+        <path d="M364 419 L390 419" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#par-arrow)"/>
+        <path d="M616 419 L642 419" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#par-arrow)"/>
+        <path d="M838 419 L864 419" stroke="#1E7A46" stroke-width="2.5" marker-end="url(#par-arrow)"/>
+        <!-- Gated S2 branch: only on a passed adoption gate -->
+        <path d="M189 450 L189 462" stroke="#14532D" stroke-width="2.5" marker-end="url(#par-arrow)"/>
+        <text x="199" y="460" font-size="12" font-weight="700" fill="#14532D">pass →</text>
+        <rect x="14" y="468" width="350" height="48" rx="9" fill="url(#par-hatch)" stroke="#14532D" stroke-width="2.5"/>
+        <text x="189" y="490" text-anchor="middle" font-size="14" font-weight="700" fill="#1C2420">S2 · Fine-tune (gated branch) ★ 1 GPU</text>
+        <text x="189" y="508" text-anchor="middle" font-size="12" fill="#1C2420">only if gate passes · seeds sequential · B=8</text>
+        <!-- Legend -->
+        <rect x="14" y="528" width="26" height="14" rx="3" fill="#E4F0E7" stroke="#1E7A46" stroke-width="1.8"/>
+        <text x="48" y="540" font-size="12.5" fill="#5F6B66">∥ parallel pool / IO threads</text>
+        <rect x="300" y="528" width="26" height="14" rx="3" fill="url(#par-hatch)" stroke="#14532D" stroke-width="1.8"/>
+        <text x="334" y="540" font-size="12.5" fill="#5F6B66">★ serial bottleneck (GPU / human / write)</text>
+        <rect x="624" y="528" width="26" height="14" rx="3" fill="#14532D"/>
+        <text x="658" y="540" font-size="12.5" fill="#5F6B66">serial decision (freeze / adoption gate)</text>
+        <rect x="928" y="528" width="26" height="14" rx="3" fill="#F3F5F1" stroke="#5F6B66" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="962" y="540" font-size="12.5" fill="#5F6B66">plumbing, may overlap</text>
+      </svg>
+      <figcaption><strong>Round-3 DAG.</strong> Solid tint boxes fan out within their stage (IO threads, CPU pools,
+        seed cells, per-tier calibrator fits, budget draws); each stage still feeds the next in order —
+        heads (5) → calibrators (6) → budget draws (7) → adoption gate (8). Hatched boxes are hard serial
+        bottlenecks — the human access gate, the single GPU stream, the gated S2 fine-tune branch, and the
+        pen-drive write; the deep-green box is the serial statistics decision (calibration freeze + adoption).
+        Features ∥ embeddings overlap per participant (CPU prefetch feeds the GPU); the wav is deleted only at
+        their join. Serving-fix plumbing may overlap stages 4–8, but the final backend/model lock waits for
+        the adoption gate; S2 fine-tuning runs only on a passed gate, as one sequential GPU process.</figcaption>
+    </figure>
+
+    <h3 style="font-family:var(--serif);margin:34px 0 8px;font-size:22px">Worker budgets — one tier rule, read from the checker</h3>
+    <p class="lede" style="margin-bottom:14px">Pools are ceilings inside <em>one</em> orchestrated run (never three
+      simultaneous heavy pools), sized by <code>scripts/check_resources.py</code> before every launch and re-polled
+      every ~10 participants / 60 s during long stages. The checker is the source of truth — its JSON carries explicit
+      <code>ram_tier</code> + <code>pool_tier</code> fields; operators do not recompute tiers by hand.</p>
+    <div class="callout">
+      <p><span class="ct">Pool tiers (W1-D Fix Round 1 — the one rule everywhere).</span>
+        <strong>STOP</strong> when available RAM &lt; 2 GiB → <code>pool_tier "none"</code>, <strong>0 workers</strong>
+        (py_compile/static checks only; in-flight tasks drain to their checkpoint, never kill-and-rewrite).
+        <strong>CAUTION</strong> when RAM &lt; 6 GiB — i.e. &lt; max(6, floor) — <em>or any other caution dimension</em>
+        (disk, load, partial GPU) → <code>pool_tier "half"</code>: download 4, features 4, seeds 2, draws 2, prefetch 1.
+        <strong>GO</strong> when RAM ≥ 6 GiB and no caution dimension → <code>pool_tier "full"</code> at the budgets below,
+        always subject to <code>workers × rss_est ≤ ram_available − 3.0 GiB</code> reserve. Worked example from the plan:
+        at 5 GiB the answer is unambiguously CAUTION/half — features = 4, never 8.</p>
+      <p><span class="ct">GPU allowances for our own stream.</span> Strict mode refuses a GPU launch if another compute
+        process exists or GPU used &gt; 6144 MiB. During the planned features ∥ embeddings overlap, re-polls use
+        <code>check_resources.py --ignore-pid &lt;embeddings_pid&gt;</code> (repeatable; pid recorded at launch) so our own
+        GPU process does not false-STOP the CPU pool — a genuinely new (usurper) pid still STOPs new launches.
+        <code>--allow-gpu-process</code> (blanket ignore, &gt;6 GiB-used STOP still applies) and <code>--cpu-only</code>
+        (GPU dimension ignored; mutually exclusive with <code>--require-gpu</code>) cover the other owned-stream cases.</p>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <caption>Per-stage worker budgets (GO-state ceilings; CAUTION halves every pool, STOP launches none)</caption>
+        <thead><tr><th style="width:16%">Stage</th><th style="width:17%">Workers</th><th style="width:20%">RAM / worker class</th><th style="width:27%">Why this number</th><th style="width:20%">Checkpoint key</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">0 · Access gate ★</td><td>None — human</td><td>—</td><td>Calendar serial bottleneck; dominates everything if the USC agreement is slow. Zero machine parallelism applies.</td><td>Go/no-go recorded in manifest</td></tr>
+          <tr><td class="strong">1 · CD census ∥</td><td>8 IO threads</td><td>Negligible</td><td>≤70 KB tail fetch per file, ≤10 MB total transfer (142 files, ESTIMATE) — latency-bound, so threads hide server latency.</td><td><code>(participant_id)</code></td></tr>
+          <tr><td class="strong">2 · Range download ∥</td><td>8 IO threads (start 4, ramp 4→8 only if goodput &lt;80% of line rate on the S0 probe and zero 429/5xx)</td><td>~50–100 MB/thread ESTIMATE (streaming inflate); ~0.62 GiB in-flight wavs at 8-wide</td><td>Parallelism only approaches the line-rate floor (<code>bytes×8/goodput</code>) — it cannot beat the bytes. Full-zip fallback instead: ≤4 concurrent (≤3.7 GiB transient worst case).</td><td><code>(participant_id)</code></td></tr>
+          <tr><td class="strong">3 · Windows ∥</td><td>Piggybacks on download/extract shards</td><td>Negligible (index KBs)</td><td>Transcript parse is trivial CPU (~1.15 ms/participant MEASURED); sharding costs nothing.</td><td><code>(participant_id, window_id, start_sec)</code> (code key)</td></tr>
+          <tr><td class="strong">4a · Classical features ∥</td><td><strong>8 CPU processes prod</strong> (BLAS/OMP pinned 1/worker); <strong>4 at half-tier</strong>; 0 at STOP; drops 8→4 while embeddings run</td><td>~150 MB/worker <strong>ESTIMATE</strong> → 1.2 GiB at 8 (must be replaced by S0-measured RSS before scaling)</td><td>Participant-sharded pool is the main CPU win; the tier cap binds before the RAM formula while the desktop is loaded.</td><td><code>(participant_id, window_id, start_sec)</code> (code key)</td></tr>
+          <tr><td class="strong">4b · SSL embeddings ★</td><td><strong>1 GPU process</strong>, B=16 fp16; prefetch queue depth 2 (1 at half-tier)</td><td>GPU peak 1.82 GiB MEASURED (B=16); prefetch helpers ≤~0.3 GiB ESTIMATE</td><td>One 8 GB GPU: encoders run sequentially by hardware. B=16 buys only ~1.55× over B=1 (MEASURED); fallback ladder B=16→8→4→1 on OOM.</td><td>Implemented: per-participant <code>.npy</code>/<code>.meta.json</code> files (resume = files exist &amp; match); design key <code>(participant_id, window_id, encoder)</code></td></tr>
+          <tr><td class="strong">5 · Seed-ensemble heads ∥</td><td>≤4 CPU processes (2 at half-tier) over <code>(model,seed,+hashes)</code> cells</td><td>Small (142×119 / 142×768 matrices)</td><td>LR CV is 0.59 s MEASURED — seeds are embarrassingly parallel and trivially cheap; classical ∥ SSL-probe branches overlap.</td><td><code>(model, seed, features_hash, labels_hash, groups_hash, n_splits, subsample_frac)</code> (code key)</td></tr>
+          <tr><td class="strong">6 · Calibrators</td><td>≤4 budget tiers fit ∥, then serial freeze (stage 8)</td><td>Negligible (OOF probs)</td><td>Fit source is train-CV/dev-OOF only — never test, never 0.5-by-default. The freeze itself is serial (see NOT-parallelised).</td><td><code>(budget_tier)</code></td></tr>
+          <tr><td class="strong">7 · Budget draws ∥</td><td>≤4 draw/bootstrap workers</td><td>Cached probs only, ≪0.5 GiB ESTIMATE</td><td>Runs on frozen probs after stage 6. Draws parallelise window variance with independent RNG per key — they do <strong>not</strong> shrink participant variance (dev n=35, AUC CI ≈±0.20).</td><td><code>(budget, draw, seed)</code></td></tr>
+          <tr><td class="strong">S2 · Fine-tune (gated) ★</td><td>1 GPU process; ≤2 dataloader helpers; seeds sequential</td><td>Memmap 1.54 GB on disk (train); B=8 default</td><td>One GPU — parallel seeds would halve batch/memory headroom for contention, not speed. Only entered if the frozen probe beats classical on dev.</td><td>Design: heads code key + <code>epoch</code> (gated S2 scope)</td></tr>
+          <tr><td class="strong">9–10 · Serving fix / UI</td><td>1 warm serving process; plumbing ∥ training</td><td>Per-call working set only</td><td>Latency, not throughput: hop=window streaming in one warm process. Final backend/model lock waits for stage 8.</td><td>— (no bulk checkpoint)</td></tr>
+          <tr><td class="strong">11 · Pendrive package ★</td><td>1 copy stream; hashing ≤4 workers</td><td>Streaming hash/copy</td><td>Single pen-drive write bandwidth is the bottleneck; parallel copies to one device only contend. Source tree frozen during copy.</td><td><code>(package_manifest)</code></td></tr>
+          <tr><td class="strong">12 · Tests</td><td><strong>Sequential shards</strong> — 1 test process at a time (pools ≤4 inside a shard)</td><td>Shard-bound</td><td>Deterministic RAM/IO and a trustworthy final verification; the orchestrator's final sequential run is the gate.</td><td>Per-shard results</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">RAM formula at every checker call: <code>workers = 0</code> if STOP,
+      <code>min(budget, budget//2)</code> if CAUTION/half, <code>budget</code> if GO/full — always subject to
+      <code>workers × rss_est ≤ ram_available − 3.0 GiB</code> reserve for orchestrator + desktop. Source:
+      parallel_plan §2–§3, resource_budget.json <code>pool_sizing_rule</code> / <code>per_stage_budgets</code>.</p>
+
+    <h3 style="font-family:var(--serif);margin:34px 0 8px;font-size:22px">Amdahl ETAs — what parallelism buys, and what it cannot</h3>
+    <p class="lede" style="margin-bottom:14px">Machine-only speedup is <strong>1.8–2.5×</strong> (1 encoder) — bounded by the
+      GPU-serial embeddings and the serial heads/eval tail, exactly as Amdahl predicts. The range path's much larger
+      end-to-end win is mostly <strong>byte reduction (8.4% of zip bytes), not parallelism</strong>: credit the CD census,
+      with parallelism contributing the machine-side ~2× and network-latency hiding.</p>
+    <div class="table-scroll">
+      <table>
+        <caption>Amdahl wall-clock model (parallel_plan §4) — primitives MEASURED, compositions ESTIMATE</caption>
+        <thead><tr><th style="width:24%">Scope / path</th><th style="width:26%">Sequential baseline</th><th style="width:28%">Parallel plan</th><th style="width:22%">Label</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">S1 machine time (excl. network, 1 encoder)</td><td>≈11–14.5 min (same-scope serial recompute)</td><td><strong>4.5–8.5 min</strong> → <strong>speedup 1.8–2.5×</strong></td><td><span class="basis">ESTIMATE composition</span></td></tr>
+          <tr><td class="strong">S1 end-to-end, range @100 Mbps</td><td>— (network floor dominates)</td><td><strong>~10–14 min</strong> (network 9.4 min @80% goodput, overlapped with machine)</td><td><span class="basis">ESTIMATE</span> · 5.66 GB range transfer ESTIMATE</td></tr>
+          <tr><td class="strong">S1 end-to-end, range @25 Mbps</td><td>—</td><td><strong>~40–46 min</strong></td><td><span class="basis">ESTIMATE</span></td></tr>
+          <tr><td class="strong">S1 end-to-end, full-zip @100 Mbps</td><td>Round-2 sequential rescaled 115–135 min</td><td><strong>~95–120 min</strong> — only ~1.1–1.3× end-to-end (90-min network floor)</td><td><span class="basis">ESTIMATE</span> · 67.577 GB MEASURED</td></tr>
+          <tr><td class="strong">S0 end-to-end @100 Mbps</td><td>—</td><td>Range <strong>3–5 min</strong> · full-zip <strong>19–24 min</strong></td><td><span class="basis">ESTIMATE</span> — S0's job is to <em>measure</em> the two ESTIMATEs before S1 is committed</td></tr>
+          <tr><td class="strong">S2 gated fine-tune @100 Mbps</td><td>Round-2 central ~3–4 h</td><td>Range <strong>0.8–2.2 h</strong> · full-zip <strong>2.3–3.7 h</strong> (FT realistic 0.5–1.8 h)</td><td><span class="basis">ESTIMATE</span> — GPU-serial; parallelism barely helps</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><strong>MEASURED primitives</strong> (this machine): classical features 0.065 s per 10 s window;
+      SSL B=16 fp16 136 win/s pure compute (B=8: 131, B=1: 88) with pipeline-effective 30–80 win/s ESTIMATE;
+      LR CV 5×3 seeds 0.59 s; fine-tune step (B=8, last-2) 0.151 s. <strong>ESTIMATE inputs:</strong> S1 ~6,390 windows
+      (17.8 h speech central), feature-pool adopted speedup 4× (range 3–6×; Amdahl ceiling 6.6× at serial fraction 0.03, p=8),
+      range-audio fraction 0.08372 measured on n=1 (ID 300) until the CD census re-measures it per file. At 500 Mbps the same
+      plan gives ~25–30 min full-zip (~1.8× vs sequential): the faster the network, the more the serial tails matter.
+      Source: parallel_plan §4.0–§4.4, resource_budget.json <code>amdahl_inputs</code> / <code>wall_clock_model_est</code>.</p>
+
+    <h3 style="font-family:var(--serif);margin:34px 0 8px;font-size:22px">Checkpoints &amp; resume — append-only, skip-done</h3>
+    <div class="callout">
+      <p><span class="ct">Every stage is resumable by key.</span> Outputs are append-only JSONL, flushed per key and
+        never rewritten; a resume skips done keys (truncating only a partial tail line on crash), so a STOP or a kill
+        costs at most the in-flight participant/cell — drain to checkpoint, never kill-and-rewrite.</p>
+      <ul class="fw-cap">
+        <li><strong>Download / census:</strong> <code>(participant_id)</code> — manifest JSONL flushed per file, with CRC32 + SHA256 + byte-length verify per entry.</li>
+        <li><strong>Windows / features (implemented code key):</strong> <code>(participant_id, window_id, start_sec)</code>. <strong>Embeddings (implemented):</strong> per-participant <code>embeddings/&lt;pid&gt;.npy</code> + <code>&lt;pid&gt;.meta.json</code> files — resume skips a participant whose files exist and match <code>(config)</code>/window list, it is <em>not</em> a per-window JSONL. The plan-level design key <code>(participant_id, window_id, encoder)</code> describes provenance only. A wav is deleted only after <em>both</em> the features and embeddings branches ack that participant (join refcount).</li>
+        <li><strong>Training (implemented code key):</strong> <code>(model, seed, features_hash, labels_hash, groups_hash, n_splits, subsample_frac)</code> — re-running skips done cells whose artifacts still exist (shorthand: <code>(model,seed,+hashes)</code>). Fine-tune adds <code>epoch</code> by design (gated S2 scope). Budget draws: <code>(budget, draw, seed)</code> (design); calibrators: <code>(budget_tier)</code>; pendrive: <code>(package_manifest)</code>.</li>
+        <li><strong>Verified on synthetic data:</strong> resume-skip / append-only / truncated-tail behaviour is covered by name in <code>test_parallel_extract</code> (e.g. <code>test_resume_skips_done_keys_without_refetch</code>, <code>test_manifest_is_append_only</code>), <code>test_parallel_windows</code> (<code>test_resume_skips_done_keys</code>, <code>test_truncated_last_line_resume_tolerance</code>) and <code>test_parallel_training</code> (<code>test_checkpoint_resume_skips_cells</code>). Real-data kill-resume remains to be exercised after the access gate.</li>
+      </ul>
+    </div>
+
+    <h3 style="font-family:var(--serif);margin:34px 0 8px;font-size:22px">Deliberately NOT parallelised</h3>
+    <div class="risk-list">
+      <div class="risk"><span class="tag">Serial by hardware</span><h3>GPU encoder sequence (+ FT seeds)</h3><p>One 8 GB GPU: encoders and fine-tune seeds run sequentially. Parallel jobs would mean contention + OOM risk for ~zero gain (B=1→16 buys only 1.55× MEASURED; the B=8 fallback is only ~4% slower). Parallelism here = prefetch depth 2 and batching, never a second GPU process.</p></div>
+      <div class="risk"><span class="tag">Serial by statistics</span><h3>Calibration freeze, adoption gate, threshold</h3><p>Calibrators fit per tier in parallel, but the freeze, the threshold choice, and the probe-vs-classical adoption decision are one serial record. Fit source is train-CV/dev-OOF only — never test, never 0.5-by-default. Parallel draws feed these decisions; they never replace them.</p></div>
+      <div class="risk"><span class="tag">Serial by trust</span><h3>Final test verification</h3><p>Test shards run sequentially (pools ≤4 inside a shard) and the orchestrator's final sequential run is the gate. The official test split stays unlabelled and locked throughout — any test-label load, split overlap, or <code>full_test*</code> selection STOPs the eval and quarantines results.</p></div>
+      <div class="risk"><span class="tag">Serial by bandwidth</span><h3>Pendrive copy</h3><p>One copy stream to one device; the source tree is frozen during the copy, then SHA256-verified against <code>(package_manifest)</code>. Hashing may use ≤4 workers — the write itself cannot be parallelised across a single USB link.</p></div>
+    </div>
+    <p class="note">Also not parallelisable: the dev-CI wall. Budget-curve inference is participant-variance-bound
+      (dev n=35 ⇒ AUC CI ≈±0.20) — more draw-workers shrink window variance, never participant variance. Buy pooled
+      seconds, not more draws. Source: parallel_plan §1 stage 7, §5, §7 — bottleneck order: access gate (human) →
+      network → single GPU → CPU features (RAM-tier gated) → serial statistics tail → serving cold start.</p>
+
+    <div class="callout">
+      <p><span class="ct">10 GB extraction cap + pendrive — numbers reconciled.</span> Train+dev full zips total
+        <strong>67.577 GB MEASURED</strong> (62.936 GiB, 142 files) vs range-audio transfer
+        <strong>~5.66 GB ESTIMATE</strong> (8.37% entry fraction, n=1 until the CD census). Cumulative extracted audio
+        would be <strong>10.96 GiB ESTIMATE</strong>; peak incl. one transient zip is <strong>~11.9 GiB if wavs were kept —
+        over the ≤10 GB cap</strong>. The cap-compliant path therefore streams per participant: wav lives only until the
+        features/embeddings join acks it, then is deleted — in-flight peak ≤~4 GiB ESTIMATE on both paths
+        (0.62 GiB of in-flight wavs at 8-wide; full-zip fallback ≤4 × 0.935 GiB transient ≈3.7 GiB), persistent
+        features/embeddings/models/manifests ≪2 GiB. Only the whitelist (<code>_AUDIO.wav</code> + <code>_TRANSCRIPT.csv</code>)
+        is ever extracted. Final package (≤10 GB) → pen drive + SHA256 verify — full detail in the
+        <a href="#frameworks">Frameworks</a> extraction-cap box. Naive keep-zips + full extraction (~150 GiB ESTIMATE)
+        remains forbidden.</p>
+    </div>
+  </section>
+
+  <!-- Accuracy vs clip length -->
+  <section id="accuracy">
+    <h2>Accuracy against clip length</h2>
+    <p class="lede">How screening quality changes as the audio gets longer. The shaded band is
+      the reported range (low–high); the line is the central estimate. Treat the shape, not any
+      single demo number, as the message — final values come from the integrated data file.</p>
+    <figure class="chart">
+      <div id="acc-chart" role="img" aria-label="Line chart of AUC versus clip length; the same numbers are in the table below."></div>
+      <figcaption>A2 participant-level AUC ranges by pooled-audio budget (extrapolations, §6 of short_clip_accuracy.md). Band = range, tick = central guess. The full-interview row is the fetched-anchor synthesis (0.55–0.68), so it need not exceed the 10×10 s row.</figcaption>
+    </figure>
+    <div class="two-notes">
+      <div class="mini"><h3>Single 5–10s clip</h3><p>One 5 s clip (~10 words) sees only psychomotor/prosodic correlates of a 2-week symptom scale — expect AUC 0.50–0.60 and frequent &#x27;uncertain&#x27; outputs. That is the honest ceiling for a single short clip, not a bug.</p></div>
+      <div class="mini"><h3>Pooled windows (participant-level)</h3><p>Pooling many 10 s windows per participant substitutes for clip length (Chen 2024; ≥80 s plateau in Lin 2026, N=1,816): 10×10 s pooled reaches 0.58–0.69 extrapolated. Always accept more audio if offered — no retraining needed.</p></div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <caption>Accuracy data behind the chart (AUC)</caption>
+        <thead><tr>
+          <th>Clip length (s)</th><th class="r">AUC low</th><th class="r">AUC central</th><th class="r">AUC high</th>
+        </tr></thead>
+        <tbody><tr><td class="num">5</td><td class="r num">0.500</td><td class="r num strong">0.550</td><td class="r num">0.600</td></tr>
+<tr><td class="num">10</td><td class="r num">0.530</td><td class="r num strong">0.580</td><td class="r num">0.630</td></tr>
+<tr><td class="num">30</td><td class="r num">0.560</td><td class="r num strong">0.610</td><td class="r num">0.660</td></tr>
+<tr><td class="num">100</td><td class="r num">0.580</td><td class="r num strong">0.630</td><td class="r num">0.690</td></tr>
+<tr><td class="num">300</td><td class="r num">0.550</td><td class="r num strong">0.600</td><td class="r num">0.680</td></tr></tbody>
+      </table>
+    </div>
+    <p class="note">Protocol (A2 §7): participant-disjoint official splits; budget curve 1×5 s / 1×10 s / 3×10 s / 10×10 s / full with ≥20 window draws × ≥5 seeds, participant-bootstrap CIs, paired non-inferiority vs full. Dev n=35 → 95% CI ≈ ±0.20 AUC: 5 s-vs-10 s gaps (0.02–0.05) are invisible on a single dev run.</p>
+    <p class="note">Anchor for honesty: Fetched anchor: SepidehNorouziMotlagh official test AUC 0.578 (full pooled participant audio, best-of-9) The usual ~96% claims in this literature
+      come from leakage (random segment splits, or interviewer shortcuts) and are not comparable.</p>
+
+    <h3 style="font-family:var(--serif);margin:34px 0 8px;font-size:22px">Participant-level AUC by audio budget</h3>
+    <p class="lede" style="margin-bottom:14px">What pooling buys you: participant-level ranges per total
+      audio budget, and the per-tier uncertain band that goes with each budget. Ranges are the reported
+      low–high; the tick is the central estimate.</p>
+    <div id="budget-chart" class="lat-bars" aria-label="Range chart of AUC by audio budget"></div>
+    <div class="table-scroll">
+      <table>
+        <caption>AUC range by budget (participant-level, official splits)</caption>
+        <thead><tr>
+          <th>Budget</th><th>Pooled audio</th><th class="r">AUC range</th><th class="r">AUC central</th><th>Uncertain band</th><th>Basis</th><th>Note</th>
+        </tr></thead>
+        <tbody><tr><td class="strong">1 × 5 s</td><td>5 s (1 clip, ~10 words)</td><td class="r num strong">0.500–0.600</td><td class="r num">0.550</td><td class="num">[0.28, 0.72]</td><td><span class="basis">ESTIMATE — A2 extrapolation (§6)</span></td><td>Expected F1(D) 0.00–0.35 at frozen threshold; F1=0 is common in fetched DAIC runs.</td></tr>
+<tr><td class="strong">1 × 10 s</td><td>10 s (1 clip)</td><td class="r num strong">0.530–0.630</td><td class="r num">0.580</td><td class="num">[0.32, 0.68]</td><td><span class="basis">ESTIMATE — A2 extrapolation (§6)</span></td><td>Expected F1(D) 0.10–0.40. Full→1×10 s penalty −0.03…−0.08 (A2).</td></tr>
+<tr><td class="strong">3 × 10 s pooled</td><td>30 s (3 clips)</td><td class="r num strong">0.560–0.660</td><td class="r num">0.610</td><td class="num">[0.35, 0.65]</td><td><span class="basis">ESTIMATE — A2 extrapolation (§6)</span></td><td>Pooling already substitutes for much of the single-clip penalty.</td></tr>
+<tr><td class="strong">10 × 10 s pooled</td><td>100 s (10 clips)</td><td class="r num strong">0.580–0.690</td><td class="r num">0.630</td><td class="num">[0.35, 0.65]</td><td><span class="basis">ESTIMATE — A2 extrapolation, near the ~80 s knee</span></td><td>Near-saturation budget; beyond this, return diminishes.</td></tr>
+<tr><td class="strong">Full participant audio</td><td>2–10 min (whole interview speech)</td><td class="r num strong">0.550–0.680</td><td class="r num">0.600</td><td class="num">[0.35, 0.65]</td><td><span class="basis">FETCHED anchor synthesis — Sepideh test AUC 0.578</span></td><td>Best verified official-split result pools 2–10 min/person. Do not expect a 10 s clip to beat it.</td></tr></tbody>
+      </table>
+    </div>
+    <p class="note">Ranges are A2 extrapolations from fetched duration/pooling evidence, not DAIC 10 s measurements. Full-interview anchor (fetched): Sepideh test AUC 0.578. Dev n=35 → 95% CI ≈ ±0.20 AUC, so budget differences of 0.02–0.05 are within noise on dev alone; use repeated window draws + participant CV.</p>
+  </section>
+
+  <!-- Strategy -->
+  <section id="strategy">
+    <h2>Accuracy strategy for a 5–10 second budget</h2>
+    <p class="lede">Train matched to the inference budget, pool opportunistically, calibrate per tier, and never force a label from one 5 s clip (A2 §5).</p>
+    <div class="risk-list"><div class="risk"><h3>Train on many short windows</h3><p>many participant-only 10 s windows (stride 5 s) plus random 5 s subcrops per step; participant-balanced weighting so verbose speakers cannot dominate. Effective N stays 107 participants.</p></div>
+<div class="risk"><h3>Frozen mid-layer SSL + classical functionals</h3><p>frozen WavLM-8 / HuBERT-10 / wav2vec2-8 frame-mean embeddings plus per-window classical functionals (stable means/spreads only at 5 s); gated text member only with enough recognised words.</p></div>
+<div class="risk"><h3>Ensemble ≥5 seeds</h3><p>bagged window resamples across ≥5 head seeds, probabilities averaged — the direct counter to the F1=0 collapses seen in fetched DAIC runs.</p></div>
+<div class="risk"><h3>Inference: mean-logit pooling</h3><p>slice supplied audio into 10 s windows, pool calibrated window scores by mean logit; more audio supplied → better tier, no retraining.</p></div>
+<div class="risk"><h3>Calibration per budget tier</h3><p>each budget (1×5 s, 1×10 s, 3×10 s, 10×10 s) gets its own calibrator fitted on dev out-of-fold predictions; full-interview calibration would be over-confident on one clip.</p></div>
+<div class="risk"><h3>Uncertain bands by tier</h3><p>defaults: 1×5 s [0.28, 0.72], 1×10 s [0.32, 0.68], pooled [0.35, 0.65]; inside the band the output is &#x27;uncertain&#x27;, never a forced label.</p></div></div>
+    <p class="note">Biggest lever overall is pooled voiced seconds (plateau after ~80 s, Lin 2026 N=1,816); within a fixed 10 s budget, window-matched training + mid-layer frozen SSL beats TTA/fusion tuning. Full scheme and ablations: analysis_v2/short_clip_accuracy.md §5/§7.</p>
+  </section>
+
+  <!-- Latency -->
+  <section id="latency">
+    <h2>Latency budget for a 5–10s clip</h2>
+    <p class="lede">Where the milliseconds go, stage by stage. Every row is labelled measured or
+      estimated — estimates are planning numbers until benchmarked on the target machine.</p>
+    <div id="latency-chart" class="lat-bars" aria-label="Bar chart of latency per stage"></div>
+    <div class="table-scroll">
+      <table>
+        <caption>Latency per stage — total ~0.03–0.05 s warm per 5 s clip (tier-dependent, post-fix); 10 s ≈ 0.08–0.17 s pre-fix predictor range (post-fix 10 s unmeasured) against a budget of &lt;1 s — met warm by every tier measured</caption>
+        <thead><tr>
+          <th>Tier / stage</th><th class="r">Latency</th><th>Basis</th><th>What it covers</th>
+        </tr></thead>
+        <tbody>
+          <tr><td><span class="strong">Text lexicon sentiment</span><br><span class="note">transcript only (needs ASR/transcript)</span></td><td class="r num strong">~0.07 ms</td><td><span class="basis">MEASURED — synthetic equiv, warm</span></td><td>Negligible; ASR itself is UNMEASURED (not in repo; budget 100–1000 ms ESTIMATE if added).</td></tr>
+<tr><td><span class="strong">Frozen SSL encoder (GPU fp16)</span><br><span class="note">wav2vec2-base arch, 5 s</span></td><td class="r num strong">~4.5 ms</td><td><span class="basis">MEASURED — random-weight arch (identical FLOPs), RTX 4070</span></td><td>fp32 was 14.4 ms; CPU fp32 266 ms. No weights downloaded yet.</td></tr>
+<tr><td><span class="strong">MelCNN forward (GPU fp32)</span><br><span class="note">log-mel CNN, 5 s</span></td><td class="r num strong">~0.5 ms</td><td><span class="basis">MEASURED — random-init, RTX 4070</span></td><td>CPU log-mel front-end (15.5 ms) dominates GPU MelCNN; contended CPU forward hit 108 ms — thread hygiene matters.</td></tr>
+<tr><td><span class="strong">Classical direct (cached)</span><br><span class="note">119 features + LR head, 5 s end-to-end</span></td><td class="r num strong">~30 ms (42 ms conda)</td><td><span class="basis">MEASURED — existing synthetic-trained joblib, warm</span></td><td>Extraction ~80% of time; head ~2 ms; joblib load 1.3 ms (mtime-cached).</td></tr>
+<tr><td><span class="strong">Fused SSL-fp16 + classical (target config)</span><br><span class="note">extract + SSL + heads, 5 s</span></td><td class="r num strong">~40 ms</td><td><span class="basis">ESTIMATE — sum of MEASURED parts (33 ms extract + 4.5 ms SSL + heads)</span></td><td>The recommended served configuration once deep head is trained; extraction then dominates.</td></tr>
+<tr><td><span class="strong">Predictor via resolver (post-fix)</span><br><span class="note">classical via src/evaluation/predictor.py, 5 s</span></td><td class="r num strong">~52 ms (post-fix, contended)</td><td><span class="basis">MEASURED — synthetic 5 s warm median-of-5 (W2-B AFTER 51.91/52.86 ms; BEFORE 105.50 ms)</span></td><td>Resolver-side single candidate, no per-call reload (mtime-cached classical loader; 1 load/3 calls, 0 discarded deep-heuristic calls; no process-wide single-object guarantee claimed). Quiet-box ~35–45 ms remains ESTIMATE (A3). 10 s post-fix unmeasured.</td></tr>
+          <tr class="total-row"><td>Total (5–10s clip)</td><td class="r num">~0.03–0.05 s warm per 5 s clip (tier-dependent, post-fix); 10 s ≈ 0.08–0.17 s pre-fix predictor range (post-fix 10 s unmeasured)</td><td>Budget &lt;1 s — met warm by every tier measured</td><td>RTX 4070 Laptop GPU 8 GB; /usr/bin/python3 (torch 2.7.1+cu118) and conda py3.13 (numpy/sklearn); numpy-fallback features (librosa absent in both). Cold start one-time: torch+MelCNN ~1.3 s, SSL build ~6.2 s.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">A3 medians of ≥5 runs after warmup (synthetic clips; SSL = random-weight architecture, identical FLOPs — real weights add constant overhead only). A4 cross-check: extraction 10 s = 65 ms agrees exactly; fused warm 27→60–110 ms agrees within band. ASR and ONNX-export latency are UNMEASURED ESTIMATEs; int8 deferred (drift risk, unnecessary under 1 s).</p>
+  </section>
+
+  <!-- Training ETA -->
+  <section id="training">
+    <h2>Training time — three scenarios</h2>
+    <p class="lede">Same data, three depths of training. The arithmetic is shown for every
+      scenario (clips × per-clip time, epochs × steps) so the total can be re-derived, and each
+      total is labelled measured or estimate. Download dominates wall-clock on the full-zip path; compute is minutes for S1. A1&#x27;s exact sizes supersede A4&#x27;s assumed 80 GB total (×1.149; train+dev 60.1→67.58 GB, ×1.124) — scenario compute times are A4&#x27;s, download times rescored with A1.</p>
+    <div class="table-scroll">
+      <table>
+        <caption>Training ETA by scenario — hardware: Measured: RTX 4070 Laptop 8 GB (7.6 GiB usable), 22 CPU cores, 15 GB RAM, 127 GB disk free (df-verified).</caption>
+        <thead><tr>
+          <th>Scenario</th><th>What trains</th><th>Arithmetic</th><th class="r">Total time</th><th>Basis</th>
+        </tr></thead>
+        <tbody><tr><td><span class="strong">S0 — Prototype subset — pipeline validation</span></td><td>Prototype-40 (A1 exact 19.70 GB full-zip / ~1.65 GB range-audio ESTIMATE; 30 train + 10 dev, 13 pos) or A4&#x27;s 24-participant cut (12.53 GB). Loader→features→smoke fit only; AUC from n=40 is not a result.</td><td class="num">Download @100 Mbps: full-zip 12.5–19.7 GB ≈17–26 min line-rate, range-audio ≈1–2 min (ESTIMATE). Compute MEASURED primitives: features 65 ms/10 s clip, LR CV 5×3 seeds 0.59 s — subset stages in minutes.</td><td class="r num strong">~3–5 min @100 Mbps range path (ESTIMATE); 19–24 min full-zip @100 (Round-3 parallel plan)</td><td><span class="basis">ESTIMATE — A1 exact sizes + A4 MEASURED primitives</span></td></tr>
+<tr><td><span class="strong">S1 — Full frozen probe — production candidate</span></td><td>Train+dev 142 participants (49.46 + 18.12 GB full-zip MEASURED; ~5.66 GB range-audio ESTIMATE). Features + frozen SSL embeddings (10 s windows) + ≥5-seed heads, participant CV, dev budget-curve evaluation.</td><td class="num">Download @100 Mbps: full-zip 67.58 GB = 1.50 h line-rate (A1) vs range-audio ~5.66 GB ≈7.5 min (ESTIMATE, 8.37% entry fraction n=1). Compute: ~17.8 h participant speech ESTIMATE (11.4–26 h) → ~6,390 windows; per-window features 6,390×0.065 s = 415 s ≈6.9 min sequential (parallel ~104 s at adopted 4×; plan §4.0); SSL batched B=16 136 win/s (A4 MEASURED arch) ≈1 min + overhead; heads/calibration &lt;1 min.</td><td class="r num strong">Machine 4.5–8.5 min parallel (11–14.5 min sequential same-scope) → ~10–14 min total @100 Mbps range path; 95–120 min @100 full-zip (Round-3 parallel plan, ESTIMATE composition)</td><td><span class="basis">ESTIMATE — measured primitives × estimated speech hours; A1 sizes MEASURED</span></td></tr>
+<tr><td><span class="strong">S2 — Partial fine-tune / LoRA — gated</span></td><td>Only if S1 frozen probe beats classical Tier-1 on dev under identical participant splits (Round-1/A2 gate). Last-2–4 blocks or LoRA r=8, ≥3 seeds, fp16 window memmap cache (~1.54 GB, A4).</td><td class="num">A4 MEASURED step: last-2 FT B=8 0.151 s/step, 2.53 GiB peak (grad-checkpointing ×1.51 cost, unneeded at B=8). Epochs × steps × seeds → realistic 0.5–1.8 h compute (Round-3 parallel plan); pure compute ~18 min at MEASURED step rate. Download as S1.</td><td class="r num strong">~0.8–2.2 h @100 range path · 2.3–3.7 h @100 full-zip (Round-3 parallel plan, ESTIMATE)</td><td><span class="basis">ESTIMATE — gated on S1 dev evidence; diverse-seed ensemble required</span></td></tr></tbody>
+      </table>
+    </div>
+    <p class="note">Checkpoints: (1) access confirmed, (2) CD census + 1-file range CRC validation, (3) prototype-40 extracted+verified, (4) full train+dev features/embeddings cached, (5) heads+calibration, (6) dev budget-curve gate for S2. Streaming per-participant join→delete keeps in-flight peak ≤~4 GiB ESTIMATE (cumulative extracted audio 10.96 GiB; ~11.9 GiB incl. one transient zip if wavs kept — over the ≤10 GB cap, so wavs are not kept); naïve keep-zips+full-extract would need ~150 GiB &gt; 127 GB free — forbidden. Exclude test split from training pool (−24.365 GB).</p>
+  </section>
+
+  <!-- Dataset -->
+  <section id="dataset">
+    <h2>Getting the dataset</h2>
+    <p class="lede">From <a href="https://dcapswoz.ict.usc.edu/wwwdaicwoz/">https://dcapswoz.ict.usc.edu/wwwdaicwoz/</a> under the USC access
+      agreement (academic route, no circumvention, no redistribution). Download size ÷ bandwidth
+      = time; the table shows both halves of that division per split.</p>
+    <div class="callout"><p>GATING — confirm USC DAIC agreement scope before any participant-audio download: A1 found no licence/agreement text in the listing, AVEC PDF, or documents.zip; public HTTPS access is not a licence. No circumvention, no redistribution. Server supports HTTP Range (206) on all 189 files — range-audio extraction still needs a terms check (whole-record handling?) plus CRC validation against one full download first. Extraction on disk is capped at 10 GB regardless of transfer mode (see Frameworks).</p></div>
+    <div class="table-scroll">
+      <table>
+        <caption>Per-split size and download time (total 91.941 GB all-189 (85.627 GiB) MEASURED · train+dev 67.577 GB · range-audio ESTIMATE ~5.66 GB for train+dev)</caption>
+        <thead><tr>
+          <th>Split</th><th class="r">Participants</th><th class="r">Files</th><th class="r">Size</th>
+          
+<th class="r">ETA @ 25 Mbps</th><th class="r">ETA @ 100 Mbps</th><th class="r">ETA @ 500 Mbps</th>
+          <th>Notes</th>
+        </tr></thead>
+        <tbody><tr><td class="strong">Train</td><td class="r num">107</td><td class="r num">107</td><td class="r num strong">49.460 GB (46.064 GiB)</td><td class="r num">4.40 h</td><td class="r num">1.10 h</td><td class="r num">13.2 min</td><td>MEASURED exact (A1, 189 HEADs). Range-audio share ESTIMATE ~4.14 GB.</td></tr>
+<tr><td class="strong">Dev</td><td class="r num">35</td><td class="r num">35</td><td class="r num strong">18.116 GB (16.872 GiB)</td><td class="r num">~1.65 h</td><td class="r num">~24.7 min</td><td class="r num">~4.9 min</td><td>MEASURED exact sizes; ETAs = GB×8192÷Mbps (24.7 min @100 recomputed). Range-audio share ESTIMATE ~1.52 GB. 12 positives (recomputed).</td></tr>
+<tr><td class="strong">Train+Dev (training pool)</td><td class="r num">142</td><td class="r num">142</td><td class="r num strong">67.577 GB (62.936 GiB)</td><td class="r num">6.01 h</td><td class="r num">1.50 h</td><td class="r num">18.0 min</td><td>MEASURED exact. Range-audio ESTIMATE 5.66 GB total → 30.2 / 7.5 / 1.5 min @25/100/500 Mbps (8.37% entry fraction, n=1).</td></tr>
+<tr><td class="strong">Test (locked)</td><td class="r num">47</td><td class="r num">47</td><td class="r num strong">24.365 GB (22.692 GiB)</td><td class="r num">2.17 h</td><td class="r num">32.5 min</td><td class="r num">6.5 min</td><td>MEASURED exact. Official test CSV has ID+gender only — keep locked; server full_test_split.csv carries labels, do NOT train/select on it (see Risks).</td></tr></tbody>
+      </table>
+    </div>
+    <p class="note">Sizes MEASURED via 189 HTTP HEADs (A1 dataset_sizes.json, per-ID manifest for verification). Zip contents (ID-300 probe): _AUDIO.wav + _TRANSCRIPT.csv + _COVAREP.csv + _FORMANT.csv = 8.37% of bytes; 84.1% is OpenFace HOG the speech model never needs; no raw video. ETAs are line-rate (GB×8192÷Mbps); real throughput is lower — use resumable per-participant downloads with size+CRC/SHA256 verification (no server checksums published). EXTRACTION CAP 10 GB: whitelist audio+transcript only, wavs deleted after features/embeddings persist (persistent package is MBs); final copy to pen drive + SHA256 verify (see Frameworks section).</p>
+  </section>
+
+  <!-- Recommended config -->
+  <section id="recommended">
+    <h2>Recommended config — the one path to build first</h2>
+    <p class="lede">The fastest legitimate path removes the download bottleneck (67.6 GB → ~5.7 GB estimated) and keeps compute trivial (S1 compute 8–20 min pooled / 25–45 min sequential per A4; Round-3 parallel wall ~10–14 min @100 Mbps range path — see Parallelism). Accuracy is capped by speaker count and clip duration, not by model size — spend effort on window-matched training, pooling, calibration, and honest dev evaluation, not on bigger training runs.</p>
+    <div class="callout"><p><span class="ct">Recommendation: confirm access → range-audio train+dev (streaming fallback) → pinned features + frozen SSL fp16 → ≥5-seed calibrated ensemble → pooled 5–10 s inference. Fine-tune only on dev evidence.</span></p></div>
+    <div class="table-scroll">
+      <table>
+        <caption>Configuration choices and why</caption>
+        <thead><tr><th>Decision</th><th>Choice</th><th>Why</th></tr></thead>
+        <tbody><tr><td class="strong">Access</td><td>Confirm USC agreement scope; pin split filenames; stash full_test_split.csv outside data root</td><td>Gating legality + prevents loader silently using labelled test file (A1 verified order-dependent pick).</td></tr>
+<tr><td class="strong">Download</td><td>Range-audio entries with CRC (if terms permit), else full-zip stream→extract→delete per participant</td><td>~5.66 GB vs 67.58 GB for train+dev; cap-compliant in-flight peak ≤~4 GiB ESTIMATE (10.96 GiB cumulative / ~11.9 GiB incl. transient zip if kept) vs 127 GB free (A1/W1-D).</td></tr>
+<tr><td class="strong">Extraction budget + pen drive</td><td>≤10 GB extracted (audio+transcript whitelist, wavs transient); final package → pen drive + SHA256 verify</td><td>Avoids the ~150 GiB naïve path and fits any ≥16 GB drive; persistent features/embeddings/models are MBs (Frameworks section).</td></tr>
+<tr><td class="strong">Feature backend</td><td>Pin numpy-fallback 119 features; do not install librosa mid-project</td><td>Librosa switches F0 to pyin: 10–100× slower + different values invalidates heads (A4 R3).</td></tr>
+<tr><td class="strong">First real model</td><td>Participant-level classical heads on 10 s windows (existing joblib is synthetic-only — retrain)</td><td>N=107 speakers; classical Tier-1 is the guaranteed deliverable and the S1 gate baseline.</td></tr>
+<tr><td class="strong">Deep tier</td><td>Frozen WavLM/HuBERT/wav2vec2 (blocks 8+10) fp16 GPU + logistic head; ≥5 seeds</td><td>Adopt only if it beats classical on dev under identical participant splits (A2/Round-1 gate). Served fused ≈40 ms/5 s ESTIMATE (A3).</td></tr>
+<tr><td class="strong">Clip strategy</td><td>Train 10 s stride-5 + random 5 s subcrops; inference mean-logit pooling; per-tier calibration/uncertain bands</td><td>Window-matched training is the biggest fixed-budget lever; pooled seconds plateau ~80 s (A2).</td></tr>
+<tr><td class="strong">Serving hygiene</td><td>Fix predictor resolver: stop model_path reloads, skip double deep-heuristic probe (0.5–1 d)</td><td>Measured post-fix ~52 ms/5 s warm synthetic (BEFORE 105.50 ms; W2-B) — resolver-side single candidate, no per-call reload; quiet-box ~35–45 ms remains ESTIMATE.</td></tr></tbody>
+      </table>
+    </div>
+    <h3 style="font-family:var(--serif);margin:26px 0 6px">Build it in this order</h3>
+    <ol class="steps"><li>1. Access: confirm USC DAIC agreement + range-audio permissibility; pin train_split.csv/dev_split.csv/test_split.csv names; move full_test_split.csv to data/raw/meta/ (minutes once granted; issuer wait unknown).</li><li>2. Validate range path on ONE participant: full-zip download, compare CRC32/SHA256 of range-extracted _AUDIO.wav/_TRANSCRIPT.csv vs zip entries (~minutes @100 Mbps).</li><li>3. Prototype-40: range-audio ≈1.65 GB ESTIMATE (~2.2 min @100) → extract whitelist only (≤10 GB cap), verify CRC/SHA, delete zip+wav after featurizing; loader smoke (no accuracy claim). Full-zip fallback: 19.70 GB ≈26 min @100.</li><li>4. Full train+dev: range-audio ≈5.66 GB (~7.5 min @100) or full-zip streaming 67.58 GB (1.50 h @100) — extracted audio+transcript stays ≤10 GB either way; features ≈6.9 min sequential per-window (parallelise; ~104 s pooled at 4×); SSL embeddings batched minutes.</li><li>5. Train classical + frozen-probe heads (≥5 seeds); participant CV + dev budget curve 1×5/1×10/3×10/10×10/full with repeated draws; adopt deep only if it beats classical on dev. S2 fine-tune only then (1–3.5 h compute ESTIMATE; Round-3 total ~0.8–2.2 h @100 range path).</li><li>6. Ship predictor fix + fp16 served path; verify warm latency on real 5/10 s clips (target &lt;0.15 s measured); Streamlit/predict.py emits CONTRACT JSON + disclaimer.</li><li>7. Package ≤10 GB (features, embeddings, joblib models, manifests, metrics, this report + plan) → copy to pen drive, verify SHA256 manifest, eject. Raw audio stays on this machine under the agreement.</li></ol>
+    <p class="note">If range-audio extraction is not permitted: full-zip streaming path — S1 total 95–120 min @100 Mbps (parallel plan; range @25 ~40–46 min), in-flight peak ≤~4 GiB ESTIMATE (10.96 GiB cumulative extracted; ~11.9 GiB incl. transient zip if wavs kept). If the agreement is not granted: stop at the synthetic pipeline (demo only) — do not download participant audio. Extraction cap (≤10 GB whitelist, wavs transient) and the pen-drive package step apply on both paths.</p>
+  </section>
+
+  <!-- Risks -->
+  <section id="risks">
+    <h2>Risks and honest limits</h2>
+    <p class="lede">Read this section before quoting any number from the sections above.
+      These limits are structural — more compute does not fix them.</p>
+    <div class="risk-list"><div class="risk"><span class="tag">Gating</span><h3>Access terms are the gate, not bandwidth</h3><p>No licence/agreement text was found in the listing, AVEC PDF, or documents.zip (A1). Public HTTPS ≠ permission. Confirm USC DAIC agreement scope — including whether audio-entry (range) extraction is permitted — before downloading participant audio. No circumvention, no redistribution.</p></div>
+<div class="risk"><span class="tag">Protocol</span><h3>Test-label trap on the server</h3><p>Official test_split_Depression_AVEC2017.csv has ID+gender only, BUT the server&#x27;s full_test_split.csv carries PHQ labels for the same 47 IDs (14 pos recomputed), and loader.py picks a test*split*.csv order-dependently. Keep full_test_split.csv outside the data root under a locked, documented decision; never train or select on test.</p></div>
+<div class="risk"><span class="tag">Evidence limit</span><h3>Expect AUC near 0.578, not 96%</h3><p>Best official-split GitHub AUC is 0.578 (frozen wav2vec2, n=47 test, best-of-9, pooling 2–10 min/person). ~96% claims come from segment-random leakage or Ellie shortcuts. Single 5 s clips: 0.50–0.60 extrapolated (A2).</p></div>
+<div class="risk"><span class="tag">Construct limit</span><h3>PHQ-8 measures two weeks; a clip is five seconds</h3><p>PHQ-8 rates symptom frequency over the past 2 weeks; a 5 s clip is ~10 words. Sleep, appetite and concentration cannot be seen in that window — only psychomotor/prosodic correlates. Borderline PHQ 9 vs 10 flips labels — hence wide uncertain bands for single clips.</p></div>
+<div class="risk"><span class="tag">Statistical limit</span><h3>Tiny N: dev CI is ±0.20 AUC</h3><p>107 train / 35 dev participants (31/12 positives recomputed). On dev (n=35) the 95% CI on any AUC is roughly ±0.20, so 5 s-vs-10 s differences (0.02–0.05) are invisible on dev alone. Report spread, counts, repeated draws, per-gender slices; claims limited to ordering/above-chance.</p></div>
+<div class="risk"><span class="tag">Resource</span><h3>Disk: 127 GB free vs 150 GB naïve</h3><p>df-verified 127 GB free. Keeping all train+dev zips plus full extraction needs ~150 GiB — overflows. Mandatory streaming per participant (download→extract audio entries→CRC/SHA verify→delete zip) keeps in-flight peak ≤~4 GiB ESTIMATE (cumulative extracted audio 10.96 GiB; ~11.9 GiB incl. one transient zip if wavs kept — over the 10 GB cap) (A1/W1-D).</p></div>
+<div class="risk"><span class="tag">Reproducibility</span><h3>Installing librosa silently changes the features</h3><p>audio_features.py switches F0 to librosa.pyin when librosa is present: ESTIMATE 10–100× slower and different feature values, invalidating trained heads (A4 R3; A3 confirms pyin was NOT hit — both envs used the numpy fallback). Pin one backend for extract+train+serve.</p></div>
+<div class="risk"><span class="tag">Transfer limit</span><h3>Chen/Lin high numbers do not transfer</h3><p>The 0.88–0.94 AUCs in MDD-vs-healthy cohorts (Chen 2024, Lin 2026) use clinical diagnoses and long audio. They inform the duration-curve shape only (pooling substitutes for length; plateau ~80 s) — never quote them as DAIC-WOZ expectations for PHQ-8≥10 from 10 s.</p></div></div>
+  </section>
+
+  <!-- Agent map -->
+  <section id="agents">
+    <h2>Agent map — who produced what</h2>
+    <p class="lede">Round-2 swarm (A1–A5) + Round-3 waves (W1 parallel pipeline, W2 UI/serving/tests/HTML; ≤4 concurrent, disjoint ownership) + orchestrator integration. Round-1 agents built the codebase this plan trains.</p>
+    <div class="table-scroll">
+      <table>
+        <caption>Round-2 + Round-3 ownership</caption>
+        <thead><tr><th>Agent</th><th>Domain</th><th>Owns</th></tr></thead>
+        <tbody><tr><td class="strong">A1</td><td>Data source audit — exact sizes, range-audio path, access gating</td><td>analysis_v2/data_source.md, dataset_sizes.json</td></tr>
+<tr><td class="strong">A2</td><td>Short-clip accuracy — budgets, pooling, calibration, protocol</td><td>analysis_v2/short_clip_accuracy.md</td></tr>
+<tr><td class="strong">A3</td><td>Latency benchmarks — measured ms/clip per tier, predictor waste</td><td>analysis_v2/latency_benchmark.md, benchmark_results.json, scripts/bench_inference_v2.py</td></tr>
+<tr><td class="strong">A4</td><td>Training ETA — measured primitives, S0/S1/S2 scenarios</td><td>analysis_v2/training_eta.md, eta_calculation.json</td></tr>
+<tr><td class="strong">A5</td><td>Light HTML report shell + builder (this page)</td><td>report_v2/index.template.html, build_report.py, report_data.schema.json</td></tr>
+<tr><td class="strong">W1-A</td><td>Parallel extraction + pendrive packaging (range/full-zip, ≤10 GB cap)</td><td>src/data/parallel_extract.py, scripts/download_parallel.py, scripts/package_pendrive.py, tests/test_parallel_extract.py</td></tr>
+<tr><td class="strong">W1-B</td><td>Parallel windows / features / embeddings (participant-sharded pools, single GPU)</td><td>src/features/parallel_windows.py, scripts/extract_parallel.py, tests/test_parallel_windows.py</td></tr>
+<tr><td class="strong">W1-C</td><td>Parallel training — expert trainer (seed-ensemble cells, budget curve)</td><td>src/models/parallel_training.py, scripts/train_parallel.py, tests/test_parallel_training.py</td></tr>
+<tr><td class="strong">W1-D</td><td>Orchestration plan + resource guard (pool tiers STOP/CAUTION/GO, Amdahl model)</td><td>analysis_v3/parallel_plan.md, analysis_v3/resource_budget.json, scripts/check_resources.py, tests/test_resource_guard.py</td></tr>
+<tr><td class="strong">W2-A</td><td>Streamlit UI (green/grey palette, warm-process streaming, uncertain bands)</td><td>app/streamlit_app.py</td></tr>
+<tr><td class="strong">W2-B</td><td>Serving hygiene — predictor resolver fix (no per-call reload, deep gate)</td><td>src/evaluation/predictor.py, tests/test_predictor_hygiene.py, analysis_v3/serving_benchmark.md</td></tr>
+<tr><td class="strong">W2-C</td><td>End-to-end synthetic tests (sequential shards)</td><td>tests/test_e2e_parallel.py, tests/test_ui_theme.py</td></tr>
+<tr><td class="strong">W2-D</td><td>HTML parallelism section (this page&#x27;s Round-3 section)</td><td>report_v2/index.template.html, report_v2/report_data.json, analysis_v3/html_parallel_notes.md</td></tr>
+<tr><td class="strong">Orchestrator</td><td>Integration, this dataset, localhost serving</td><td>report_v2/report_data.json, docs plan, http://localhost serving</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <p class="disclaimer">Research screening only — not medical diagnosis. PHQ-8 ≥ 10 is a questionnaire cut-point, not a clinical judgement.</p>
+    <p>Generated by report_v2/build_report.py from report_data.json. Sources: analysis_v2/data_source.md (A1), short_clip_accuracy.md (A2), latency_benchmark.md (A3), training_eta.md (A4), research/github_survey.md (Round 1); analysis_v3/parallel_plan.md + resource_budget.json (W1-D), serving_benchmark.md (W2-B).</p>
+    <p>Dataset: <a href="https://dcapswoz.ict.usc.edu/wwwdaicwoz/">https://dcapswoz.ict.usc.edu/wwwdaicwoz/</a> — USC restricted-access route only.</p>
+  </footer>
+
+</main>
+
+<!-- Chart data: builder injects escaped JSON here. No external scripts, works offline. -->
+<script type="application/json" id="report-data">{"meta": {"title": "DAIC-WOZ in 5–10 seconds of voice", "subtitle": "End-to-end plan for participant speech — maximum accuracy per second of audio, minimum latency, honest limits.", "date_label": "10 Dec 2026 — Round-3 final (W1\/W2 waves integrated)", "data_status": "FINAL integrated report (Round-3: W1 parallel pipeline + W2 UI\/serving\/tests\/HTML integrated). Dataset sizes MEASURED by A1 (189 HTTP HEADs); latency and compute primitives MEASURED by A3\/A4 on this machine (synthetic clips, random-weight SSL architecture); serving post-fix MEASURED by W2-B; parallelism budgets\/ETAs per W1-D plan (MEASURED primitives, ESTIMATE compositions). Accuracy ranges are A2 extrapolations anchored to fetched literature, labelled per row. No real-audio training has been run yet (synthetic only; gated on USC agreement confirmation).", "goal": "Predict P(PHQ-8 ≥ 10) from 5–10 seconds of participant voice, as fast as possible, without leakage and without clinical claims.", "hero_intro": "One-path plan: confirm USC access terms, fetch only the audio+transcript entries of the train+dev zips (range requests, ~5.7 GB estimated instead of 67.6 GB — if terms permit whole-record audio-only handling; otherwise stream full zips and delete after extraction), extract pinned-backend features + frozen SSL embeddings on the RTX 4070, train participant-level heads, and serve 5–10 s clips with pooled, calibrated probabilities in well under a second. Download is the critical path on the full-zip route; compute is minutes. Screening proxy only — not a diagnosis.", "dataset_url": "https:\/\/dcapswoz.ict.usc.edu\/wwwdaicwoz\/", "disclaimer": "Research screening only — not medical diagnosis. PHQ-8 ≥ 10 is a questionnaire cut-point, not a clinical judgement.", "footer_note": "Generated by report_v2\/build_report.py from report_data.json. Sources: analysis_v2\/data_source.md (A1), short_clip_accuracy.md (A2), latency_benchmark.md (A3), training_eta.md (A4), research\/github_survey.md (Round 1); analysis_v3\/parallel_plan.md + resource_budget.json (W1-D), serving_benchmark.md (W2-B)."}, "hero_numbers": [{"value": "5–10 s", "label": "audio per screen", "note": "Target clip. Pooling more windows is the biggest accuracy lever (A2)."}, {"value": "~40 ms", "label": "warm fused latency \/ 5 s", "note": "ESTIMATE from MEASURED parts (A3): classical extract ~33 ms + SSL fp16 GPU 4.5 ms. Predictor post-fix (W2-B): 51.91\/52.86 ms measured (synthetic, contended) — resolver-side single candidate, no per-call reload."}, {"value": "AUC 0.578", "label": "honest anchor", "note": "Best official-split GitHub full-interview result (fetched, Round 1). Expect near this, not 96%."}, {"value": "~10–14 min", "label": "S1 end-to-end ETA", "note": "ESTIMATE composition @100 Mbps via range path (Round-3 parallel plan; MEASURED primitives). Full-zip: 95–120 min @100 Mbps. Machine-only speedup 1.8–2.5×."}], "pipeline_steps": [{"title": "Access \u0026 download", "detail": "GATING: confirm USC DAIC agreement scope first. Then range-fetch ONLY _AUDIO.wav + _TRANSCRIPT.csv entries (CRC-verified) — extraction hard-capped at 10 GB, wavs transient (deleted after featurizing); or full-zip streaming fallback (one zip at a time, extract whitelist, delete zip). Final package copied to pen drive with SHA256 check.", "tag": "A1 · train+dev 67.58 GB full \/ ~5.66 GB range-est · cap 10 GB"}, {"title": "Slice participant turns", "detail": "Transcript timestamps, Participant speaker only (never Ellie); drop scrubbed_entry, \u003c1 s and xxx-only turns, near-zero slices; 50 ms pad. Flag bad sessions 318\/321\/341\/362 (sync), 373\/444, 451\/458\/480 — flagged, not dropped.", "tag": "no Ellie · no gender feature"}, {"title": "Features \u0026 embeddings", "detail": "Pin the numpy-fallback 119-feature backend (do NOT install librosa mid-project: pyin switches values and is 10–100× slower, A4 R3). Train on 10 s windows (stride 5 s) + random 5 s subcrops; frozen WavLM-8\/HuBERT-10\/wav2vec2-8 embeddings, GPU fp16.", "tag": "A2\/A3 · 33 ms extract + 4.5 ms SSL per 5 s"}, {"title": "Heads", "detail": "Participant-level logistic\/SVM\/RF (PHQ≥10 recomputed from score; ID 409 fix) + PHQ regression vs train-mean baseline. Threshold and per-budget calibrators fitted on train-CV\/dev-OOF only — never test (official test CSV is unlabelled).", "tag": "107 train \/ 35 dev · GroupKFold by participant"}, {"title": "Ensemble \u0026 pool", "detail": "≥5-seed bagged heads, late-fuse calibrated probabilities, mean-logit pooling across windows. Uncertain bands by budget tier: 1×5 s [0.28, 0.72], 1×10 s [0.32, 0.68], pooled [0.35, 0.65].", "tag": "A2 · pooling substitutes for clip length"}, {"title": "5–10 s inference", "detail": "Clip in → depression probability + label + sentiment proxy + disclaimer out, warm. Keep the predictor warm (cold: torch import ~1.3 s, SSL build ~6.2 s one-time). Resolver waste fixed in Wave 2 (see Parallelism).", "tag": "A3 · served ~52 ms\/5 s post-fix (synthetic, W2-B); ~40 ms fused est."}], "accuracy": {"clip_seconds": [5, 10, 30, 100, 300], "auc_lo": [0.5, 0.53, 0.56, 0.58, 0.55], "auc_mid": [0.55, 0.58, 0.61, 0.63, 0.6], "auc_hi": [0.6, 0.63, 0.66, 0.69, 0.68], "chance_auc": 0.5, "anchor_auc": 0.578, "anchor_label": "Fetched anchor: SepidehNorouziMotlagh official test AUC 0.578 (full pooled participant audio, best-of-9)", "caption": "A2 participant-level AUC ranges by pooled-audio budget (extrapolations, §6 of short_clip_accuracy.md). Band = range, tick = central guess. The full-interview row is the fetched-anchor synthesis (0.55–0.68), so it need not exceed the 10×10 s row.", "footnote": "Protocol (A2 §7): participant-disjoint official splits; budget curve 1×5 s \/ 1×10 s \/ 3×10 s \/ 10×10 s \/ full with ≥20 window draws × ≥5 seeds, participant-bootstrap CIs, paired non-inferiority vs full. Dev n=35 → 95% CI ≈ ±0.20 AUC: 5 s-vs-10 s gaps (0.02–0.05) are invisible on a single dev run.", "single_clip_note": "One 5 s clip (~10 words) sees only psychomotor\/prosodic correlates of a 2-week symptom scale — expect AUC 0.50–0.60 and frequent 'uncertain' outputs. That is the honest ceiling for a single short clip, not a bug.", "pooled_note": "Pooling many 10 s windows per participant substitutes for clip length (Chen 2024; ≥80 s plateau in Lin 2026, N=1,816): 10×10 s pooled reaches 0.58–0.69 extrapolated. Always accept more audio if offered — no retraining needed.", "auc_by_budget": [{"budget": "1 × 5 s", "pooled_seconds_display": "5 s (1 clip, ~10 words)", "auc_lo": 0.5, "auc_mid": 0.55, "auc_hi": 0.6, "uncertain_band": "[0.28, 0.72]", "basis": "ESTIMATE — A2 extrapolation (§6)", "note": "Expected F1(D) 0.00–0.35 at frozen threshold; F1=0 is common in fetched DAIC runs."}, {"budget": "1 × 10 s", "pooled_seconds_display": "10 s (1 clip)", "auc_lo": 0.53, "auc_mid": 0.58, "auc_hi": 0.63, "uncertain_band": "[0.32, 0.68]", "basis": "ESTIMATE — A2 extrapolation (§6)", "note": "Expected F1(D) 0.10–0.40. Full→1×10 s penalty −0.03…−0.08 (A2)."}, {"budget": "3 × 10 s pooled", "pooled_seconds_display": "30 s (3 clips)", "auc_lo": 0.56, "auc_mid": 0.61, "auc_hi": 0.66, "uncertain_band": "[0.35, 0.65]", "basis": "ESTIMATE — A2 extrapolation (§6)", "note": "Pooling already substitutes for much of the single-clip penalty."}, {"budget": "10 × 10 s pooled", "pooled_seconds_display": "100 s (10 clips)", "auc_lo": 0.58, "auc_mid": 0.63, "auc_hi": 0.69, "uncertain_band": "[0.35, 0.65]", "basis": "ESTIMATE — A2 extrapolation, near the ~80 s knee", "note": "Near-saturation budget; beyond this, return diminishes."}, {"budget": "Full participant audio", "pooled_seconds_display": "2–10 min (whole interview speech)", "auc_lo": 0.55, "auc_mid": 0.6, "auc_hi": 0.68, "uncertain_band": "[0.35, 0.65]", "basis": "FETCHED anchor synthesis — Sepideh test AUC 0.578", "note": "Best verified official-split result pools 2–10 min\/person. Do not expect a 10 s clip to beat it."}], "budget_note": "Ranges are A2 extrapolations from fetched duration\/pooling evidence, not DAIC 10 s measurements. Full-interview anchor (fetched): Sepideh test AUC 0.578. Dev n=35 → 95% CI ≈ ±0.20 AUC, so budget differences of 0.02–0.05 are within noise on dev alone; use repeated window draws + participant CV."}, "strategy": {"intro": "Train matched to the inference budget, pool opportunistically, calibrate per tier, and never force a label from one 5 s clip (A2 §5).", "items": [{"title": "Train on many short windows", "detail": "many participant-only 10 s windows (stride 5 s) plus random 5 s subcrops per step; participant-balanced weighting so verbose speakers cannot dominate. Effective N stays 107 participants."}, {"title": "Frozen mid-layer SSL + classical functionals", "detail": "frozen WavLM-8 \/ HuBERT-10 \/ wav2vec2-8 frame-mean embeddings plus per-window classical functionals (stable means\/spreads only at 5 s); gated text member only with enough recognised words."}, {"title": "Ensemble ≥5 seeds", "detail": "bagged window resamples across ≥5 head seeds, probabilities averaged — the direct counter to the F1=0 collapses seen in fetched DAIC runs."}, {"title": "Inference: mean-logit pooling", "detail": "slice supplied audio into 10 s windows, pool calibrated window scores by mean logit; more audio supplied → better tier, no retraining."}, {"title": "Calibration per budget tier", "detail": "each budget (1×5 s, 1×10 s, 3×10 s, 10×10 s) gets its own calibrator fitted on dev out-of-fold predictions; full-interview calibration would be over-confident on one clip."}, {"title": "Uncertain bands by tier", "detail": "defaults: 1×5 s [0.28, 0.72], 1×10 s [0.32, 0.68], pooled [0.35, 0.65]; inside the band the output is 'uncertain', never a forced label."}], "footnote": "Biggest lever overall is pooled voiced seconds (plateau after ~80 s, Lin 2026 N=1,816); within a fixed 10 s budget, window-matched training + mid-layer frozen SSL beats TTA\/fusion tuning. Full scheme and ablations: analysis_v2\/short_clip_accuracy.md §5\/§7."}, "latency": {"tiers": [{"tier": "Text lexicon sentiment", "stage": "transcript only (needs ASR\/transcript)", "latency_ms": 0.07, "latency_display": "~0.07 ms", "basis": "MEASURED — synthetic equiv, warm", "note": "Negligible; ASR itself is UNMEASURED (not in repo; budget 100–1000 ms ESTIMATE if added)."}, {"tier": "Frozen SSL encoder (GPU fp16)", "stage": "wav2vec2-base arch, 5 s", "latency_ms": 4.5, "latency_display": "~4.5 ms", "basis": "MEASURED — random-weight arch (identical FLOPs), RTX 4070", "note": "fp32 was 14.4 ms; CPU fp32 266 ms. No weights downloaded yet."}, {"tier": "MelCNN forward (GPU fp32)", "stage": "log-mel CNN, 5 s", "latency_ms": 0.5, "latency_display": "~0.5 ms", "basis": "MEASURED — random-init, RTX 4070", "note": "CPU log-mel front-end (15.5 ms) dominates GPU MelCNN; contended CPU forward hit 108 ms — thread hygiene matters."}, {"tier": "Classical direct (cached)", "stage": "119 features + LR head, 5 s end-to-end", "latency_ms": 30, "latency_display": "~30 ms (42 ms conda)", "basis": "MEASURED — existing synthetic-trained joblib, warm", "note": "Extraction ~80% of time; head ~2 ms; joblib load 1.3 ms (mtime-cached)."}, {"tier": "Fused SSL-fp16 + classical (target config)", "stage": "extract + SSL + heads, 5 s", "latency_ms": 40, "latency_display": "~40 ms", "basis": "ESTIMATE — sum of MEASURED parts (33 ms extract + 4.5 ms SSL + heads)", "note": "The recommended served configuration once deep head is trained; extraction then dominates."}, {"tier": "Predictor via resolver (post-fix)", "stage": "classical via src\/evaluation\/predictor.py, 5 s", "latency_ms": 52, "latency_display": "~52 ms (post-fix, contended)", "basis": "MEASURED — synthetic 5 s warm median-of-5 (W2-B AFTER 51.91\/52.86 ms; BEFORE 105.50 ms)", "note": "Resolver-side single candidate, no per-call reload (mtime-cached classical loader; 1 load\/3 calls, 0 discarded deep-heuristic calls; no process-wide single-object guarantee claimed). Quiet-box ~35–45 ms remains ESTIMATE (A3). 10 s post-fix unmeasured."}], "total_display": "~0.03–0.05 s warm per 5 s clip (tier-dependent, post-fix); 10 s ≈ 0.08–0.17 s pre-fix predictor range (post-fix 10 s unmeasured)", "budget_display": "\u003c1 s — met warm by every tier measured", "hardware": "RTX 4070 Laptop GPU 8 GB; \/usr\/bin\/python3 (torch 2.7.1+cu118) and conda py3.13 (numpy\/sklearn); numpy-fallback features (librosa absent in both). Cold start one-time: torch+MelCNN ~1.3 s, SSL build ~6.2 s.", "footnote": "A3 medians of ≥5 runs after warmup (synthetic clips; SSL = random-weight architecture, identical FLOPs — real weights add constant overhead only). A4 cross-check: extraction 10 s = 65 ms agrees exactly; fused warm 27→60–110 ms agrees within band. ASR and ONNX-export latency are UNMEASURED ESTIMATEs; int8 deferred (drift risk, unnecessary under 1 s)."}, "training_eta": {"scenarios": [{"id": "S0", "name": "Prototype subset — pipeline validation", "description": "Prototype-40 (A1 exact 19.70 GB full-zip \/ ~1.65 GB range-audio ESTIMATE; 30 train + 10 dev, 13 pos) or A4's 24-participant cut (12.53 GB). Loader→features→smoke fit only; AUC from n=40 is not a result.", "arithmetic": "Download @100 Mbps: full-zip 12.5–19.7 GB ≈17–26 min line-rate, range-audio ≈1–2 min (ESTIMATE). Compute MEASURED primitives: features 65 ms\/10 s clip, LR CV 5×3 seeds 0.59 s — subset stages in minutes.", "total_display": "~3–5 min @100 Mbps range path (ESTIMATE); 19–24 min full-zip @100 (Round-3 parallel plan)", "basis": "ESTIMATE — A1 exact sizes + A4 MEASURED primitives"}, {"id": "S1", "name": "Full frozen probe — production candidate", "description": "Train+dev 142 participants (49.46 + 18.12 GB full-zip MEASURED; ~5.66 GB range-audio ESTIMATE). Features + frozen SSL embeddings (10 s windows) + ≥5-seed heads, participant CV, dev budget-curve evaluation.", "arithmetic": "Download @100 Mbps: full-zip 67.58 GB = 1.50 h line-rate (A1) vs range-audio ~5.66 GB ≈7.5 min (ESTIMATE, 8.37% entry fraction n=1). Compute: ~17.8 h participant speech ESTIMATE (11.4–26 h) → ~6,390 windows; per-window features 6,390×0.065 s = 415 s ≈6.9 min sequential (parallel ~104 s at adopted 4×; plan §4.0); SSL batched B=16 136 win\/s (A4 MEASURED arch) ≈1 min + overhead; heads\/calibration \u003c1 min.", "total_display": "Machine 4.5–8.5 min parallel (11–14.5 min sequential same-scope) → ~10–14 min total @100 Mbps range path; 95–120 min @100 full-zip (Round-3 parallel plan, ESTIMATE composition)", "basis": "ESTIMATE — measured primitives × estimated speech hours; A1 sizes MEASURED"}, {"id": "S2", "name": "Partial fine-tune \/ LoRA — gated", "description": "Only if S1 frozen probe beats classical Tier-1 on dev under identical participant splits (Round-1\/A2 gate). Last-2–4 blocks or LoRA r=8, ≥3 seeds, fp16 window memmap cache (~1.54 GB, A4).", "arithmetic": "A4 MEASURED step: last-2 FT B=8 0.151 s\/step, 2.53 GiB peak (grad-checkpointing ×1.51 cost, unneeded at B=8). Epochs × steps × seeds → realistic 0.5–1.8 h compute (Round-3 parallel plan); pure compute ~18 min at MEASURED step rate. Download as S1.", "total_display": "~0.8–2.2 h @100 range path · 2.3–3.7 h @100 full-zip (Round-3 parallel plan, ESTIMATE)", "basis": "ESTIMATE — gated on S1 dev evidence; diverse-seed ensemble required"}], "hardware": "Measured: RTX 4070 Laptop 8 GB (7.6 GiB usable), 22 CPU cores, 15 GB RAM, 127 GB disk free (df-verified).", "intro": "Download dominates wall-clock on the full-zip path; compute is minutes for S1. A1's exact sizes supersede A4's assumed 80 GB total (×1.149; train+dev 60.1→67.58 GB, ×1.124) — scenario compute times are A4's, download times rescored with A1.", "footnote": "Checkpoints: (1) access confirmed, (2) CD census + 1-file range CRC validation, (3) prototype-40 extracted+verified, (4) full train+dev features\/embeddings cached, (5) heads+calibration, (6) dev budget-curve gate for S2. Streaming per-participant join→delete keeps in-flight peak ≤~4 GiB ESTIMATE (cumulative extracted audio 10.96 GiB; ~11.9 GiB incl. one transient zip if wavs kept — over the ≤10 GB cap, so wavs are not kept); naïve keep-zips+full-extract would need ~150 GiB \u003e 127 GB free — forbidden. Exclude test split from training pool (−24.365 GB)."}, "dataset": {"bandwidths_mbps": [25, 100, 500], "splits": [{"name": "Train", "participants": 107, "files": 107, "size_display": "49.460 GB (46.064 GiB)", "eta_by_bandwidth": ["4.40 h", "1.10 h", "13.2 min"], "note": "MEASURED exact (A1, 189 HEADs). Range-audio share ESTIMATE ~4.14 GB."}, {"name": "Dev", "participants": 35, "files": 35, "size_display": "18.116 GB (16.872 GiB)", "eta_by_bandwidth": ["~1.65 h", "~24.7 min", "~4.9 min"], "note": "MEASURED exact sizes; ETAs = GB×8192÷Mbps (24.7 min @100 recomputed). Range-audio share ESTIMATE ~1.52 GB. 12 positives (recomputed)."}, {"name": "Train+Dev (training pool)", "participants": 142, "files": 142, "size_display": "67.577 GB (62.936 GiB)", "eta_by_bandwidth": ["6.01 h", "1.50 h", "18.0 min"], "note": "MEASURED exact. Range-audio ESTIMATE 5.66 GB total → 30.2 \/ 7.5 \/ 1.5 min @25\/100\/500 Mbps (8.37% entry fraction, n=1)."}, {"name": "Test (locked)", "participants": 47, "files": 47, "size_display": "24.365 GB (22.692 GiB)", "eta_by_bandwidth": ["2.17 h", "32.5 min", "6.5 min"], "note": "MEASURED exact. Official test CSV has ID+gender only — keep locked; server full_test_split.csv carries labels, do NOT train\/select on it (see Risks)."}], "access_note": "GATING — confirm USC DAIC agreement scope before any participant-audio download: A1 found no licence\/agreement text in the listing, AVEC PDF, or documents.zip; public HTTPS access is not a licence. No circumvention, no redistribution. Server supports HTTP Range (206) on all 189 files — range-audio extraction still needs a terms check (whole-record handling?) plus CRC validation against one full download first. Extraction on disk is capped at 10 GB regardless of transfer mode (see Frameworks).", "total_display": "91.941 GB all-189 (85.627 GiB) MEASURED · train+dev 67.577 GB · range-audio ESTIMATE ~5.66 GB for train+dev", "footnote": "Sizes MEASURED via 189 HTTP HEADs (A1 dataset_sizes.json, per-ID manifest for verification). Zip contents (ID-300 probe): _AUDIO.wav + _TRANSCRIPT.csv + _COVAREP.csv + _FORMANT.csv = 8.37% of bytes; 84.1% is OpenFace HOG the speech model never needs; no raw video. ETAs are line-rate (GB×8192÷Mbps); real throughput is lower — use resumable per-participant downloads with size+CRC\/SHA256 verification (no server checksums published). EXTRACTION CAP 10 GB: whitelist audio+transcript only, wavs deleted after features\/embeddings persist (persistent package is MBs); final copy to pen drive + SHA256 verify (see Frameworks section)."}, "recommended": {"headline": "Recommendation: confirm access → range-audio train+dev (streaming fallback) → pinned features + frozen SSL fp16 → ≥5-seed calibrated ensemble → pooled 5–10 s inference. Fine-tune only on dev evidence.", "intro": "The fastest legitimate path removes the download bottleneck (67.6 GB → ~5.7 GB estimated) and keeps compute trivial (S1 compute 8–20 min pooled \/ 25–45 min sequential per A4; Round-3 parallel wall ~10–14 min @100 Mbps range path — see Parallelism). Accuracy is capped by speaker count and clip duration, not by model size — spend effort on window-matched training, pooling, calibration, and honest dev evaluation, not on bigger training runs.", "config_rows": [{"item": "Access", "choice": "Confirm USC agreement scope; pin split filenames; stash full_test_split.csv outside data root", "why": "Gating legality + prevents loader silently using labelled test file (A1 verified order-dependent pick)."}, {"item": "Download", "choice": "Range-audio entries with CRC (if terms permit), else full-zip stream→extract→delete per participant", "why": "~5.66 GB vs 67.58 GB for train+dev; cap-compliant in-flight peak ≤~4 GiB ESTIMATE (10.96 GiB cumulative \/ ~11.9 GiB incl. transient zip if kept) vs 127 GB free (A1\/W1-D)."}, {"item": "Extraction budget + pen drive", "choice": "≤10 GB extracted (audio+transcript whitelist, wavs transient); final package → pen drive + SHA256 verify", "why": "Avoids the ~150 GiB naïve path and fits any ≥16 GB drive; persistent features\/embeddings\/models are MBs (Frameworks section)."}, {"item": "Feature backend", "choice": "Pin numpy-fallback 119 features; do not install librosa mid-project", "why": "Librosa switches F0 to pyin: 10–100× slower + different values invalidates heads (A4 R3)."}, {"item": "First real model", "choice": "Participant-level classical heads on 10 s windows (existing joblib is synthetic-only — retrain)", "why": "N=107 speakers; classical Tier-1 is the guaranteed deliverable and the S1 gate baseline."}, {"item": "Deep tier", "choice": "Frozen WavLM\/HuBERT\/wav2vec2 (blocks 8+10) fp16 GPU + logistic head; ≥5 seeds", "why": "Adopt only if it beats classical on dev under identical participant splits (A2\/Round-1 gate). Served fused ≈40 ms\/5 s ESTIMATE (A3)."}, {"item": "Clip strategy", "choice": "Train 10 s stride-5 + random 5 s subcrops; inference mean-logit pooling; per-tier calibration\/uncertain bands", "why": "Window-matched training is the biggest fixed-budget lever; pooled seconds plateau ~80 s (A2)."}, {"item": "Serving hygiene", "choice": "Fix predictor resolver: stop model_path reloads, skip double deep-heuristic probe (0.5–1 d)", "why": "Measured post-fix ~52 ms\/5 s warm synthetic (BEFORE 105.50 ms; W2-B) — resolver-side single candidate, no per-call reload; quiet-box ~35–45 ms remains ESTIMATE."}], "next_steps": ["1. Access: confirm USC DAIC agreement + range-audio permissibility; pin train_split.csv\/dev_split.csv\/test_split.csv names; move full_test_split.csv to data\/raw\/meta\/ (minutes once granted; issuer wait unknown).", "2. Validate range path on ONE participant: full-zip download, compare CRC32\/SHA256 of range-extracted _AUDIO.wav\/_TRANSCRIPT.csv vs zip entries (~minutes @100 Mbps).", "3. Prototype-40: range-audio ≈1.65 GB ESTIMATE (~2.2 min @100) → extract whitelist only (≤10 GB cap), verify CRC\/SHA, delete zip+wav after featurizing; loader smoke (no accuracy claim). Full-zip fallback: 19.70 GB ≈26 min @100.", "4. Full train+dev: range-audio ≈5.66 GB (~7.5 min @100) or full-zip streaming 67.58 GB (1.50 h @100) — extracted audio+transcript stays ≤10 GB either way; features ≈6.9 min sequential per-window (parallelise; ~104 s pooled at 4×); SSL embeddings batched minutes.", "5. Train classical + frozen-probe heads (≥5 seeds); participant CV + dev budget curve 1×5\/1×10\/3×10\/10×10\/full with repeated draws; adopt deep only if it beats classical on dev. S2 fine-tune only then (1–3.5 h compute ESTIMATE; Round-3 total ~0.8–2.2 h @100 range path).", "6. Ship predictor fix + fp16 served path; verify warm latency on real 5\/10 s clips (target \u003c0.15 s measured); Streamlit\/predict.py emits CONTRACT JSON + disclaimer.", "7. Package ≤10 GB (features, embeddings, joblib models, manifests, metrics, this report + plan) → copy to pen drive, verify SHA256 manifest, eject. Raw audio stays on this machine under the agreement."], "fallback_note": "If range-audio extraction is not permitted: full-zip streaming path — S1 total 95–120 min @100 Mbps (parallel plan; range @25 ~40–46 min), in-flight peak ≤~4 GiB ESTIMATE (10.96 GiB cumulative extracted; ~11.9 GiB incl. transient zip if wavs kept). If the agreement is not granted: stop at the synthetic pipeline (demo only) — do not download participant audio. Extraction cap (≤10 GB whitelist, wavs transient) and the pen-drive package step apply on both paths."}, "risks": {"items": [{"title": "Access terms are the gate, not bandwidth", "tag": "Gating", "detail": "No licence\/agreement text was found in the listing, AVEC PDF, or documents.zip (A1). Public HTTPS ≠ permission. Confirm USC DAIC agreement scope — including whether audio-entry (range) extraction is permitted — before downloading participant audio. No circumvention, no redistribution."}, {"title": "Test-label trap on the server", "tag": "Protocol", "detail": "Official test_split_Depression_AVEC2017.csv has ID+gender only, BUT the server's full_test_split.csv carries PHQ labels for the same 47 IDs (14 pos recomputed), and loader.py picks a test*split*.csv order-dependently. Keep full_test_split.csv outside the data root under a locked, documented decision; never train or select on test."}, {"title": "Expect AUC near 0.578, not 96%", "tag": "Evidence limit", "detail": "Best official-split GitHub AUC is 0.578 (frozen wav2vec2, n=47 test, best-of-9, pooling 2–10 min\/person). ~96% claims come from segment-random leakage or Ellie shortcuts. Single 5 s clips: 0.50–0.60 extrapolated (A2)."}, {"title": "PHQ-8 measures two weeks; a clip is five seconds", "tag": "Construct limit", "detail": "PHQ-8 rates symptom frequency over the past 2 weeks; a 5 s clip is ~10 words. Sleep, appetite and concentration cannot be seen in that window — only psychomotor\/prosodic correlates. Borderline PHQ 9 vs 10 flips labels — hence wide uncertain bands for single clips."}, {"title": "Tiny N: dev CI is ±0.20 AUC", "tag": "Statistical limit", "detail": "107 train \/ 35 dev participants (31\/12 positives recomputed). On dev (n=35) the 95% CI on any AUC is roughly ±0.20, so 5 s-vs-10 s differences (0.02–0.05) are invisible on dev alone. Report spread, counts, repeated draws, per-gender slices; claims limited to ordering\/above-chance."}, {"title": "Disk: 127 GB free vs 150 GB naïve", "tag": "Resource", "detail": "df-verified 127 GB free. Keeping all train+dev zips plus full extraction needs ~150 GiB — overflows. Mandatory streaming per participant (download→extract audio entries→CRC\/SHA verify→delete zip) keeps in-flight peak ≤~4 GiB ESTIMATE (cumulative extracted audio 10.96 GiB; ~11.9 GiB incl. one transient zip if wavs kept — over the 10 GB cap) (A1\/W1-D)."}, {"title": "Installing librosa silently changes the features", "tag": "Reproducibility", "detail": "audio_features.py switches F0 to librosa.pyin when librosa is present: ESTIMATE 10–100× slower and different feature values, invalidating trained heads (A4 R3; A3 confirms pyin was NOT hit — both envs used the numpy fallback). Pin one backend for extract+train+serve."}, {"title": "Chen\/Lin high numbers do not transfer", "tag": "Transfer limit", "detail": "The 0.88–0.94 AUCs in MDD-vs-healthy cohorts (Chen 2024, Lin 2026) use clinical diagnoses and long audio. They inform the duration-curve shape only (pooling substitutes for length; plateau ~80 s) — never quote them as DAIC-WOZ expectations for PHQ-8≥10 from 10 s."}]}, "agents": {"intro": "Round-2 swarm (A1–A5) + Round-3 waves (W1 parallel pipeline, W2 UI\/serving\/tests\/HTML; ≤4 concurrent, disjoint ownership) + orchestrator integration. Round-1 agents built the codebase this plan trains.", "rows": [{"agent": "A1", "domain": "Data source audit — exact sizes, range-audio path, access gating", "owns": "analysis_v2\/data_source.md, dataset_sizes.json"}, {"agent": "A2", "domain": "Short-clip accuracy — budgets, pooling, calibration, protocol", "owns": "analysis_v2\/short_clip_accuracy.md"}, {"agent": "A3", "domain": "Latency benchmarks — measured ms\/clip per tier, predictor waste", "owns": "analysis_v2\/latency_benchmark.md, benchmark_results.json, scripts\/bench_inference_v2.py"}, {"agent": "A4", "domain": "Training ETA — measured primitives, S0\/S1\/S2 scenarios", "owns": "analysis_v2\/training_eta.md, eta_calculation.json"}, {"agent": "A5", "domain": "Light HTML report shell + builder (this page)", "owns": "report_v2\/index.template.html, build_report.py, report_data.schema.json"}, {"agent": "W1-A", "domain": "Parallel extraction + pendrive packaging (range\/full-zip, ≤10 GB cap)", "owns": "src\/data\/parallel_extract.py, scripts\/download_parallel.py, scripts\/package_pendrive.py, tests\/test_parallel_extract.py"}, {"agent": "W1-B", "domain": "Parallel windows \/ features \/ embeddings (participant-sharded pools, single GPU)", "owns": "src\/features\/parallel_windows.py, scripts\/extract_parallel.py, tests\/test_parallel_windows.py"}, {"agent": "W1-C", "domain": "Parallel training — expert trainer (seed-ensemble cells, budget curve)", "owns": "src\/models\/parallel_training.py, scripts\/train_parallel.py, tests\/test_parallel_training.py"}, {"agent": "W1-D", "domain": "Orchestration plan + resource guard (pool tiers STOP\/CAUTION\/GO, Amdahl model)", "owns": "analysis_v3\/parallel_plan.md, analysis_v3\/resource_budget.json, scripts\/check_resources.py, tests\/test_resource_guard.py"}, {"agent": "W2-A", "domain": "Streamlit UI (green\/grey palette, warm-process streaming, uncertain bands)", "owns": "app\/streamlit_app.py"}, {"agent": "W2-B", "domain": "Serving hygiene — predictor resolver fix (no per-call reload, deep gate)", "owns": "src\/evaluation\/predictor.py, tests\/test_predictor_hygiene.py, analysis_v3\/serving_benchmark.md"}, {"agent": "W2-C", "domain": "End-to-end synthetic tests (sequential shards)", "owns": "tests\/test_e2e_parallel.py, tests\/test_ui_theme.py"}, {"agent": "W2-D", "domain": "HTML parallelism section (this page's Round-3 section)", "owns": "report_v2\/index.template.html, report_v2\/report_data.json, analysis_v3\/html_parallel_notes.md"}, {"agent": "Orchestrator", "domain": "Integration, this dataset, localhost serving", "owns": "report_v2\/report_data.json, docs plan, http:\/\/localhost serving"}]}}</script>
+<script>
+(function () {
+  "use strict";
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function num(v){var n=parseFloat(v);return isFinite(n)?n:null;}
+  function fmt(v,d){var n=num(v);return n==null?"—":n.toFixed(d);}
+  var raw=document.getElementById("report-data");
+  if(!raw) return;
+  var data;
+  try{ data=JSON.parse(raw.textContent); }catch(e){ return; }
+
+  /* ---- Accuracy chart (hand-rolled SVG) ---- */
+  function accuracySVG(acc){
+    var xs=acc.clip_seconds||[], lo=acc.auc_lo||[], mid=acc.auc_mid||[], hi=acc.auc_hi||[];
+    var n=Math.min(xs.length,lo.length,mid.length,hi.length);
+    if(!n) return '<p class="note">Chart data not supplied.</p>';
+    var W=720,H=340,P={l:56,r:18,t:18,b:44};
+    var xMax=0; for(var i=0;i<n;i++) xMax=Math.max(xMax,num(xs[i])||0);
+    xMax*=1.06; if(xMax<=0)xMax=1;
+    var loMin=1,hiMax=0;
+    for(var j=0;j<n;j++){ loMin=Math.min(loMin,num(lo[j])==null?1:num(lo[j])); hiMax=Math.max(hiMax,num(hi[j])==null?0:num(hi[j])); }
+    var yMin=Math.max(0.30,Math.min(0.40,Math.floor((loMin-0.03)*20)/20));
+    var yMax=Math.min(1.00,Math.max(0.75,Math.ceil((hiMax+0.02)*20)/20));
+    function X(v){return P.l+(num(v)/xMax)*(W-P.l-P.r);}
+    function Y(v){return P.t+(1-(num(v)-yMin)/(yMax-yMin))*(H-P.t-P.b);}
+    var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="AUC range versus clip length in seconds">';
+    s+='<text x="'+(P.l)+'" y="13" font-size="13" fill="#14532D" font-weight="700">AUC by clip length</text>';
+    var t;
+    for(t=Math.ceil(yMin*20)/20;t<=yMax+1e-9;t+=0.05){
+      var y=Y(t);
+      s+='<line x1="'+P.l+'" y1="'+y+'" x2="'+(W-P.r)+'" y2="'+y+'" stroke="#D8DED9" stroke-width="1"/>';
+      s+='<text x="'+(P.l-8)+'" y="'+(y+4)+'" font-size="12" fill="#5F6B66" text-anchor="end">'+t.toFixed(2)+'</text>';
+    }
+    var chance=num(acc.chance_auc); if(chance==null)chance=0.5;
+    if(chance>=yMin&&chance<=yMax){
+      s+='<line x1="'+P.l+'" y1="'+Y(chance)+'" x2="'+(W-P.r)+'" y2="'+Y(chance)+'" stroke="#5F6B66" stroke-width="1.5" stroke-dasharray="5 4"/>';
+      s+='<text x="'+(W-P.r)+'" y="'+(Y(chance)-6)+'" font-size="12" fill="#5F6B66" text-anchor="end">chance '+chance.toFixed(2)+'</text>';
+    }
+    var anchor=num(acc.anchor_auc);
+    if(anchor!=null&&anchor>=yMin&&anchor<=yMax){
+      s+='<line x1="'+P.l+'" y1="'+Y(anchor)+'" x2="'+(W-P.r)+'" y2="'+Y(anchor)+'" stroke="#1E7A46" stroke-width="1.5" stroke-dasharray="2 3"/>';
+      s+='<text x="'+P.l+'" y="'+(Y(anchor)-6)+'" font-size="12" fill="#14532D">'+esc(acc.anchor_label||("anchor AUC "+anchor.toFixed(3)))+'</text>';
+    }
+    var band="M";
+    for(var a=0;a<n;a++){ band+=(a?" L":"")+X(xs[a]).toFixed(1)+" "+Y(hi[a]).toFixed(1); }
+    for(var b=n-1;b>=0;b--){ band+=" L"+X(xs[b]).toFixed(1)+" "+Y(lo[b]).toFixed(1); }
+    band+=" Z";
+    s+='<path d="'+band+'" fill="#1E7A46" opacity="0.16" stroke="none"/>';
+    var line="M";
+    for(var c=0;c<n;c++){ line+=(c?" L":"")+X(xs[c]).toFixed(1)+" "+Y(mid[c]).toFixed(1); }
+    s+='<path d="'+line+'" fill="none" stroke="#1E7A46" stroke-width="2.5"/>';
+    for(var d=0;d<n;d++){
+      s+='<circle cx="'+X(xs[d])+'" cy="'+Y(mid[d])+'" r="4" fill="#FFFFFF" stroke="#14532D" stroke-width="2"/>';
+      s+='<text x="'+X(xs[d])+'" y="'+(H-P.b+20)+'" font-size="12" fill="#5F6B66" text-anchor="middle">'+fmt(xs[d],0)+'s</text>';
+    }
+    s+='<line x1="'+P.l+'" y1="'+(H-P.b)+'" x2="'+(W-P.r)+'" y2="'+(H-P.b)+'" stroke="#5F6B66" stroke-width="1.5"/>';
+    s+='<text x="'+((P.l+W-P.r)/2)+'" y="'+(H-2)+'" font-size="12" fill="#5F6B66" text-anchor="middle">clip length (seconds of participant voice)</text>';
+    s+='</svg>';
+    return s;
+  }
+
+  /* ---- Latency bars ---- */
+  function latencyBars(tiers){
+    var rows=[],max=0,i,t;
+    for(i=0;i<tiers.length;i++){ t=num(tiers[i].latency_ms); if(t!=null) max=Math.max(max,t); }
+    if(!max) return "";
+    for(i=0;i<tiers.length;i++){
+      t=tiers[i]; var v=num(t.latency_ms); if(v==null) continue;
+      var pct=Math.max(1,Math.round(v/max*100));
+      rows.push('<div class="lat-row"><span class="lbl">'+esc(t.tier||t.stage||"stage")+'</span>'+
+        '<span class="lat-track"><span class="lat-fill" style="display:block;width:'+pct+'%"></span></span>'+
+        '<span class="val num">'+esc(t.latency_display||(Math.round(v)+" ms"))+'</span></div>');
+    }
+    return rows.join("");
+  }
+
+  /* ---- AUC-by-budget range bars ---- */
+  function budgetBars(rows){
+    var loMin=1,hiMax=0,i,r;
+    for(i=0;i<rows.length;i++){ var a=num(rows[i].auc_lo),b=num(rows[i].auc_hi);
+      if(a!=null)loMin=Math.min(loMin,a); if(b!=null)hiMax=Math.max(hiMax,b); }
+    if(loMin>hiMax) return "";
+    var domLo=Math.max(0.30,Math.floor((loMin-0.02)*100)/100);
+    var domHi=Math.min(1.00,Math.ceil((hiMax+0.02)*100)/100);
+    if(domHi<=domLo)domHi=domLo+0.1;
+    function pct(v){return Math.max(0,Math.min(100,(num(v)-domLo)/(domHi-domLo)*100));}
+    var out=[],anchor=num(data.accuracy&&data.accuracy.anchor_auc);
+    for(i=0;i<rows.length;i++){ r=rows[i];
+      var left=pct(r.auc_lo),width=Math.max(1.5,pct(r.auc_hi)-left),mid=r.auc_mid!=null?pct(r.auc_mid):(left+width/2);
+      var rng=fmt(r.auc_lo,2)+"–"+fmt(r.auc_hi,2);
+      var anchorMark=(anchor!=null&&anchor>=domLo&&anchor<=domHi)
+        ?'<span class="bud-mid" style="left:'+pct(anchor).toFixed(1)+'%;background:#5F6B66" title="anchor AUC"></span>':"";
+      out.push('<div class="bud-row"><span>'+esc(r.budget||"budget")+'</span>'+
+        '<span class="bud-track"><span class="bud-seg" style="left:'+left.toFixed(1)+'%;width:'+width.toFixed(1)+'%"></span>'+
+        '<span class="bud-mid" style="left:'+mid.toFixed(1)+'%"></span>'+anchorMark+'</span>'+
+        '<span class="val num">AUC '+rng+'</span></div>');
+    }
+    return out.join("");
+  }
+
+  var host=document.getElementById("acc-chart");
+  if(host&&data.accuracy) host.innerHTML=accuracySVG(data.accuracy);
+  var bhost=document.getElementById("budget-chart");
+  if(bhost&&data.accuracy&&data.accuracy.auc_by_budget) bhost.innerHTML=budgetBars(data.accuracy.auc_by_budget);
+  var lhost=document.getElementById("latency-chart");
+  if(lhost&&data.latency&&data.latency.tiers) lhost.innerHTML=latencyBars(data.latency.tiers);
+})();
+</script>
+</body>
+</html>

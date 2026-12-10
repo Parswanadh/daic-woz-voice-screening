@@ -1,0 +1,7 @@
+# Streamlit theme — CONTRACT3 palette (light green/grey only, no dark theme).
+[theme]
+primaryColor = "#1E7A46"
+backgroundColor = "#F3F5F1"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1C2420"
+font = "sansSerif"

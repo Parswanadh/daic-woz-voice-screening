@@ -1,0 +1,91 @@
+{
+  "status": "ok",
+  "mode": "synthetic",
+  "synthetic": true,
+  "backend": "sklearn_mel_stats_head",
+  "seed": 0,
+  "epochs_requested": 8,
+  "n_segments": 72,
+  "n_participants_total": 24,
+  "split": {
+    "train_participants": 14,
+    "val_participants": 5,
+    "test_participants": 5,
+    "train_ids": [
+      "1",
+      "12",
+      "13",
+      "15",
+      "16",
+      "18",
+      "19",
+      "2",
+      "20",
+      "23",
+      "3",
+      "5",
+      "8",
+      "9"
+    ],
+    "val_ids": [
+      "10",
+      "11",
+      "21",
+      "22",
+      "4"
+    ],
+    "test_ids": [
+      "0",
+      "14",
+      "17",
+      "6",
+      "7"
+    ],
+    "overlap": false
+  },
+  "metrics": {
+    "n_participants": 5,
+    "accuracy": 1.0,
+    "balanced_accuracy": 1.0,
+    "f1": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "confusion": {
+      "tp": 1,
+      "tn": 4,
+      "fp": 0,
+      "fn": 0
+    },
+    "auc": 1.0,
+    "logloss": 0.001818178264597597,
+    "valence_mae": 0.15807976524035136,
+    "arousal_mae": 0.1187619129816691
+  },
+  "training": {
+    "early_stopping": "n/a (closed-form sklearn fit; --patience applies to torch CNN)"
+  },
+  "device_requested": "auto",
+  "available_backends": {
+    "numpy": true,
+    "torch": false,
+    "transformers": false,
+    "sklearn": true,
+    "versions": {
+      "numpy": "2.5.1",
+      "torch": null,
+      "transformers": null,
+      "sklearn": "1.9.0"
+    },
+    "embedding_model_ids": [
+      "facebook/wav2vec2-base",
+      "facebook/hubert-base-ls960",
+      "microsoft/wavlm-base-plus"
+    ],
+    "offline_fallback": "log-mel CNN if torch present, else mel-statistics heuristic (untrained, low confidence)"
+  },
+  "participant_level": true,
+  "overlap_between_splits": false,
+  "runtime_s": 1.122,
+  "disclaimer": "Research screening only \u2014 not medical diagnosis.",
+  "note": "SYNTHETIC data: metrics prove the pipeline only, not depression screening performance."
+}

@@ -1,0 +1,1351 @@
+{
+ "agent": "A1",
+ "domain": "DATA SOURCE AUDIT",
+ "source_listing": "https://dcapswoz.ict.usc.edu/wwwdaicwoz/",
+ "fetched": "2026-12-09",
+ "measurement_labels": {
+  "MEASURED": "values taken directly from the fetched directory listing (sizes in KiB, 0.1 rounding), HTTP HEAD Content-Length (exact bytes, all 189 zips), the fetched split CSVs/PDF, documents.zip contents, or the 300_P.zip ZIP central directory (metadata only; no participant audio entry was downloaded)",
+  "ESTIMATE": "arithmetic conditional on a stated nominal bandwidth, or extrapolation of the n=1 (ID 300) central-directory ratios to other participants; must be re-measured after the first real extractions"
+ },
+ "units": {
+  "bytes": "exact bytes",
+  "GiB": "bytes/2^30",
+  "GB_decimal": "bytes/10^9",
+  "bandwidth": "Mbps = Mbit/s as advertised; seconds = bytes*8/(Mbps*10^6); planning should divide sustained goodput by line rate (0.8 factor -> x1.25 time)"
+ },
+ "listing": {
+  "zip_count": 189,
+  "id_min": 300,
+  "id_max": 492,
+  "missing_ids_in_300_492": [
+   342,
+   394,
+   398,
+   460
+  ],
+  "missing_ids_match_pdf_excluded_and_loader_EXCLUDED_PARTICIPANT_IDS": [
+   342,
+   394,
+   398,
+   460
+  ],
+  "total_bytes": 91941454126,
+  "total_gib": 85.6272,
+  "total_gb_decimal": 91.9415,
+  "median_bytes": 464352870,
+  "mean_bytes": 486462720,
+  "min": {
+   "id": 357,
+   "bytes": 195637296
+  },
+  "max": {
+   "id": 380,
+   "bytes": 1003461895
+  },
+  "listing_KiB_total": 89786576.1,
+  "note": "Listing KiB (filesize/1024 to 0.1 KiB) total converts to within ~200 bytes of the summed exact HEAD Content-Lengths; all GB figures in this file use exact HEAD bytes.",
+  "small_files": [
+   {
+    "file": "train_split_Depression_AVEC2017.csv",
+    "bytes_downloaded_locally": 3074,
+    "label": "MEASURED (local stat of fetched file)"
+   },
+   {
+    "file": "dev_split_Depression_AVEC2017.csv",
+    "bytes_downloaded_locally": 1112,
+    "label": "MEASURED (local stat of fetched file)"
+   },
+   {
+    "file": "test_split_Depression_AVEC2017.csv",
+    "bytes_downloaded_locally": 304,
+    "label": "MEASURED (local stat of fetched file)"
+   },
+   {
+    "file": "full_test_split.csv",
+    "bytes_downloaded_locally": 620,
+    "label": "MEASURED (local stat of fetched file)"
+   },
+   {
+    "file": "DAICWOZDepression_Documentation_AVEC2017.pdf",
+    "bytes_downloaded_locally": 94469,
+    "label": "MEASURED (local stat of fetched file)"
+   },
+   {
+    "file": "documents.zip",
+    "bytes_downloaded_locally": 6111757,
+    "label": "MEASURED (local stat of fetched file)"
+   },
+   {
+    "file": "util.zip",
+    "bytes_downloaded_locally": 1214,
+    "label": "MEASURED (local stat of fetched file)"
+   }
+  ]
+ },
+ "splits": {
+  "train": {
+   "file": "train_split_Depression_AVEC2017.csv",
+   "n": 107,
+   "ids": [
+    303,
+    304,
+    305,
+    310,
+    312,
+    313,
+    315,
+    316,
+    317,
+    318,
+    319,
+    320,
+    321,
+    322,
+    324,
+    325,
+    326,
+    327,
+    328,
+    330,
+    333,
+    336,
+    338,
+    339,
+    340,
+    341,
+    343,
+    344,
+    345,
+    347,
+    348,
+    350,
+    351,
+    352,
+    353,
+    355,
+    356,
+    357,
+    358,
+    360,
+    362,
+    363,
+    364,
+    366,
+    368,
+    369,
+    370,
+    371,
+    372,
+    374,
+    375,
+    376,
+    379,
+    380,
+    383,
+    385,
+    386,
+    391,
+    392,
+    393,
+    397,
+    400,
+    401,
+    402,
+    409,
+    412,
+    414,
+    415,
+    416,
+    419,
+    423,
+    425,
+    426,
+    427,
+    428,
+    429,
+    430,
+    433,
+    434,
+    437,
+    441,
+    443,
+    444,
+    445,
+    446,
+    447,
+    448,
+    449,
+    454,
+    455,
+    456,
+    457,
+    459,
+    463,
+    464,
+    468,
+    471,
+    473,
+    474,
+    475,
+    478,
+    479,
+    485,
+    486,
+    487,
+    488,
+    491
+   ],
+   "bytes": 49460488782,
+   "gib": 46.0637,
+   "gb_decimal": 49.4605,
+   "mean_bytes": 462247559,
+   "positives_csv": 30,
+   "positives_recomputed_phq8_ge10": 31,
+   "gender_counts": {
+    "0": 44,
+    "1": 63
+   },
+   "csv_vs_recomputed_mismatches": [
+    {
+     "id": 409,
+     "score": 10.0,
+     "csv_binary": 0,
+     "recomputed": 1
+    }
+   ]
+  },
+  "dev": {
+   "file": "dev_split_Depression_AVEC2017.csv",
+   "n": 35,
+   "ids": [
+    302,
+    307,
+    331,
+    335,
+    346,
+    367,
+    377,
+    381,
+    382,
+    388,
+    389,
+    390,
+    395,
+    403,
+    404,
+    406,
+    413,
+    417,
+    418,
+    420,
+    422,
+    436,
+    439,
+    440,
+    451,
+    458,
+    472,
+    476,
+    477,
+    482,
+    483,
+    484,
+    489,
+    490,
+    492
+   ],
+   "bytes": 18116084891,
+   "gib": 16.8719,
+   "gb_decimal": 18.1161,
+   "mean_bytes": 517602425,
+   "positives_csv": 12,
+   "positives_recomputed_phq8_ge10": 12,
+   "gender_counts": {
+    "0": 19,
+    "1": 16
+   },
+   "csv_vs_recomputed_mismatches": []
+  },
+  "test_official_no_labels": {
+   "file": "test_split_Depression_AVEC2017.csv",
+   "n": 47,
+   "ids": [
+    300,
+    301,
+    306,
+    308,
+    309,
+    311,
+    314,
+    323,
+    329,
+    332,
+    334,
+    337,
+    349,
+    354,
+    359,
+    361,
+    365,
+    373,
+    378,
+    384,
+    387,
+    396,
+    399,
+    405,
+    407,
+    408,
+    410,
+    411,
+    421,
+    424,
+    431,
+    432,
+    435,
+    438,
+    442,
+    450,
+    452,
+    453,
+    461,
+    462,
+    465,
+    466,
+    467,
+    469,
+    470,
+    480,
+    481
+   ],
+   "bytes": 24364880453,
+   "gib": 22.6916,
+   "gb_decimal": 24.3649,
+   "mean_bytes": 518401712,
+   "positives_csv": null,
+   "positives_recomputed_phq8_ge10": null,
+   "gender_counts": {
+    "0": 24,
+    "1": 23
+   },
+   "csv_vs_recomputed_mismatches": []
+  },
+  "full_test_split_csv": {
+   "file": "full_test_split.csv",
+   "n": 47,
+   "ids": [
+    300,
+    301,
+    306,
+    308,
+    309,
+    311,
+    314,
+    323,
+    329,
+    332,
+    334,
+    337,
+    349,
+    354,
+    359,
+    361,
+    365,
+    373,
+    378,
+    384,
+    387,
+    396,
+    399,
+    405,
+    407,
+    408,
+    410,
+    411,
+    421,
+    424,
+    431,
+    432,
+    435,
+    438,
+    442,
+    450,
+    452,
+    453,
+    461,
+    462,
+    465,
+    466,
+    467,
+    469,
+    470,
+    480,
+    481
+   ],
+   "bytes": 24364880453,
+   "gib": 22.6916,
+   "gb_decimal": 24.3649,
+   "mean_bytes": 518401712,
+   "positives_csv": 14,
+   "positives_recomputed_phq8_ge10": 14,
+   "gender_counts": {
+    "0": 24,
+    "1": 23
+   },
+   "csv_vs_recomputed_mismatches": []
+  }
+ },
+ "split_integrity": {
+  "overlap_train_dev_test": [],
+  "union_n": 189,
+  "test_and_full_test_ids_identical": true,
+  "warning": "full_test_split.csv (same 47 IDs as test_split_Depression_AVEC2017.csv) DOES contain PHQ_Binary/PHQ_Score/Gender columns (14 positives recomputed). test_split_Depression_AVEC2017.csv has ID+Gender only. src/data/loader.py picks a test*split*.csv by recursive search when no root test_split.csv exists; locally verified (2026-12-09, /tmp layout copy) that with all four server CSVs in one directory it selected full_test_split.csv (scores non-None). Pin the choice by renaming (see data_source.md)."
+ },
+ "participant_zip_bytes_exact_head": {
+  "300": 343123649,
+  "301": 423065622,
+  "302": 488862236,
+  "303": 513799834,
+  "304": 395281886,
+  "305": 900889237,
+  "306": 436769227,
+  "307": 646371351,
+  "308": 446700563,
+  "309": 362548522,
+  "310": 426224885,
+  "311": 417901581,
+  "312": 412171104,
+  "313": 380052510,
+  "314": 801690724,
+  "315": 512206588,
+  "316": 452956146,
+  "317": 420465859,
+  "318": 301419193,
+  "319": 325498059,
+  "320": 426286831,
+  "321": 433095401,
+  "322": 534591787,
+  "323": 415725380,
+  "324": 366475671,
+  "325": 448842891,
+  "326": 350822840,
+  "327": 343082651,
+  "328": 552035498,
+  "329": 366799485,
+  "330": 381091699,
+  "331": 450485608,
+  "332": 457554174,
+  "333": 513447217,
+  "334": 505737212,
+  "335": 407973860,
+  "336": 475492256,
+  "337": 958826326,
+  "338": 306577284,
+  "339": 441604853,
+  "340": 304959924,
+  "341": 448069356,
+  "343": 448673094,
+  "344": 477053552,
+  "345": 414569611,
+  "346": 599980803,
+  "347": 302979837,
+  "348": 343944595,
+  "349": 616739003,
+  "350": 465250837,
+  "351": 395306077,
+  "352": 398950823,
+  "353": 409858377,
+  "354": 300229072,
+  "355": 341467688,
+  "356": 506288800,
+  "357": 195637296,
+  "358": 315885987,
+  "359": 499007063,
+  "360": 223132132,
+  "361": 333483661,
+  "362": 302766369,
+  "363": 658378684,
+  "364": 947818674,
+  "365": 714178656,
+  "366": 667978436,
+  "367": 817278992,
+  "368": 694095833,
+  "369": 519160027,
+  "370": 615238725,
+  "371": 465926300,
+  "372": 761008929,
+  "373": 660192733,
+  "374": 668327874,
+  "375": 300779609,
+  "376": 543467174,
+  "377": 676925666,
+  "378": 450868463,
+  "379": 507843825,
+  "380": 1003461895,
+  "381": 566780332,
+  "382": 434519612,
+  "383": 717474826,
+  "384": 541956579,
+  "385": 276841757,
+  "386": 545095094,
+  "387": 311798892,
+  "388": 410138790,
+  "389": 408977698,
+  "390": 701172549,
+  "391": 339450121,
+  "392": 331321839,
+  "393": 301142651,
+  "395": 432926067,
+  "396": 402340567,
+  "397": 505788765,
+  "399": 369881637,
+  "400": 464352870,
+  "401": 481070707,
+  "402": 418293984,
+  "403": 445815093,
+  "404": 583403633,
+  "405": 821331326,
+  "406": 364592608,
+  "407": 654635587,
+  "408": 352125227,
+  "409": 537319324,
+  "410": 548710933,
+  "411": 694920702,
+  "412": 441282921,
+  "413": 516297827,
+  "414": 507853134,
+  "415": 403264758,
+  "416": 434386996,
+  "417": 450593053,
+  "418": 513017131,
+  "419": 464591524,
+  "420": 379275134,
+  "421": 434759524,
+  "422": 653031938,
+  "423": 517240740,
+  "424": 542681170,
+  "425": 604386015,
+  "426": 438483391,
+  "427": 435889898,
+  "428": 350382844,
+  "429": 503624510,
+  "430": 474222800,
+  "431": 411016133,
+  "432": 395079196,
+  "433": 411810845,
+  "434": 634998421,
+  "435": 609820683,
+  "436": 363433770,
+  "437": 430660635,
+  "438": 750265218,
+  "439": 655002825,
+  "440": 619905024,
+  "441": 477321639,
+  "442": 496710077,
+  "443": 361306660,
+  "444": 681757552,
+  "445": 362238228,
+  "446": 519306760,
+  "447": 425496647,
+  "448": 648356257,
+  "449": 537409710,
+  "450": 661364831,
+  "451": 614260932,
+  "452": 459206512,
+  "453": 524487275,
+  "454": 416158632,
+  "455": 381030858,
+  "456": 442233880,
+  "457": 496803363,
+  "458": 500760324,
+  "459": 506197754,
+  "461": 514500468,
+  "462": 465991441,
+  "463": 435613013,
+  "464": 508623991,
+  "465": 608419517,
+  "466": 764370986,
+  "467": 456865998,
+  "468": 495083306,
+  "469": 562543982,
+  "470": 479018247,
+  "471": 531168307,
+  "472": 470067932,
+  "473": 268286880,
+  "474": 474427387,
+  "475": 302175596,
+  "476": 307834987,
+  "477": 634851417,
+  "478": 477215889,
+  "479": 467816257,
+  "480": 440476993,
+  "481": 578459636,
+  "482": 528925044,
+  "483": 778116028,
+  "484": 506084096,
+  "485": 296338923,
+  "486": 344331441,
+  "487": 528892266,
+  "488": 404726082,
+  "489": 365493220,
+  "490": 350149236,
+  "491": 436247614,
+  "492": 472780075
+ },
+ "scopes_exact_bytes": {
+  "train107": {
+   "n": 107,
+   "bytes": 49460488782,
+   "gib": 46.0637,
+   "gb_decimal": 49.4605
+  },
+  "dev35": {
+   "n": 35,
+   "bytes": 18116084891,
+   "gib": 16.8719,
+   "gb_decimal": 18.1161
+  },
+  "test47": {
+   "n": 47,
+   "bytes": 24364880453,
+   "gib": 22.6916,
+   "gb_decimal": 24.3649
+  },
+  "train_plus_dev142": {
+   "n": 142,
+   "bytes": 67576573673,
+   "gib": 62.9356,
+   "gb_decimal": 67.5766
+  },
+  "all189": {
+   "n": 189,
+   "bytes": 91941454126,
+   "gib": 85.6272,
+   "gb_decimal": 91.9415
+  },
+  "prototype40": {
+   "n": 40,
+   "bytes": 19702606893,
+   "gib": 18.3495,
+   "gb_decimal": 19.7026
+  }
+ },
+ "prototype40": {
+  "purpose": "Pipeline smoke test + rough sanity only; NOT a reporting/evaluation subset (n=40, 13 positives recomputed -> any AUC has a very wide CI)",
+  "ids": [
+   302,
+   303,
+   305,
+   307,
+   313,
+   317,
+   319,
+   320,
+   328,
+   335,
+   340,
+   344,
+   345,
+   351,
+   360,
+   363,
+   367,
+   368,
+   372,
+   379,
+   380,
+   388,
+   390,
+   392,
+   393,
+   402,
+   406,
+   413,
+   416,
+   419,
+   426,
+   434,
+   445,
+   446,
+   455,
+   464,
+   472,
+   474,
+   476,
+   486
+  ],
+  "rule": "Pool = train(107)+dev(35) minus BAD_SESSION_FLAGS ids {318,321,341,362,373,444,451,458,480} (of which 480 is test, so 8 removed from pool) = 134. Stratify by (split x recomputed PHQ8>=10 x Gender) = 8 strata; allocate 40 proportionally by largest-remainder (train 30 / dev 10); within each stratum take evenly spaced sorted IDs at positions floor(j*n/k), j=0..k-1.",
+  "strata": {
+   "('dev', 0, 0)": {
+    "stratum_n": 10,
+    "k": 3,
+    "ids": [
+     307,
+     406,
+     472
+    ]
+   },
+   "('dev', 0, 1)": {
+    "stratum_n": 11,
+    "k": 3,
+    "ids": [
+     302,
+     390,
+     476
+    ]
+   },
+   "('dev', 1, 0)": {
+    "stratum_n": 7,
+    "k": 2,
+    "ids": [
+     335,
+     413
+    ]
+   },
+   "('dev', 1, 1)": {
+    "stratum_n": 5,
+    "k": 2,
+    "ids": [
+     367,
+     388
+    ]
+   },
+   "('train', 0, 0)": {
+    "stratum_n": 25,
+    "k": 7,
+    "ids": [
+     303,
+     360,
+     392,
+     419,
+     446,
+     455,
+     486
+    ]
+   },
+   "('train', 0, 1)": {
+    "stratum_n": 48,
+    "k": 14,
+    "ids": [
+     305,
+     313,
+     317,
+     328,
+     340,
+     363,
+     368,
+     379,
+     393,
+     416,
+     434,
+     445,
+     464,
+     474
+    ]
+   },
+   "('train', 1, 0)": {
+    "stratum_n": 15,
+    "k": 5,
+    "ids": [
+     320,
+     345,
+     351,
+     372,
+     402
+    ]
+   },
+   "('train', 1, 1)": {
+    "stratum_n": 14,
+    "k": 4,
+    "ids": [
+     319,
+     344,
+     380,
+     426
+    ]
+   }
+  },
+  "n_by_split": {
+   "dev": 10,
+   "train": 30
+  },
+  "positives_recomputed": 13,
+  "gender_counts": {
+   "0": 17,
+   "1": 23
+  },
+  "bytes": 19702606893,
+  "gib": 18.3495,
+  "gb_decimal": 19.7026,
+  "label": "MEASURED (exact HEAD bytes summed over the listed IDs)"
+ },
+ "zip_contents_300_cd_probe": {
+  "method": "HTTP Range GET of the last 1000 bytes of 300_P.zip only (EOCD + central directory, 631-byte CD). No zip entry content was downloaded. Server: HEAD 200, Accept-Ranges: bytes (all 189 HEADs), Range bytes=0-0 -> 206 with Content-Range. MEASURED for ID 300 only.",
+  "entry_count": 10,
+  "entries": [
+   {
+    "name": "300_AUDIO.wav",
+    "method": 8,
+    "compressed": 13698038,
+    "uncompressed": 20752044,
+    "local_header_offset": 0,
+    "crc32": "3f0154ca"
+   },
+   {
+    "name": "300_CLNF_AUs.txt",
+    "method": 8,
+    "compressed": 530947,
+    "uncompressed": 2176735,
+    "local_header_offset": 13698097,
+    "crc32": "80ae6d88"
+   },
+   {
+    "name": "300_CLNF_features.txt",
+    "method": 8,
+    "compressed": 9087449,
+    "uncompressed": 24056650,
+    "local_header_offset": 14229106,
+    "crc32": "1c7af539"
+   },
+   {
+    "name": "300_CLNF_features3D.txt",
+    "method": 8,
+    "compressed": 14719754,
+    "uncompressed": 36480587,
+    "local_header_offset": 23316622,
+    "crc32": "6ae03329"
+   },
+   {
+    "name": "300_CLNF_gaze.txt",
+    "method": 8,
+    "compressed": 1045328,
+    "uncompressed": 2986667,
+    "local_header_offset": 38036445,
+    "crc32": "acdd4f75"
+   },
+   {
+    "name": "300_CLNF_hog.txt",
+    "method": 8,
+    "compressed": 288404558,
+    "uncompressed": 347753376,
+    "local_header_offset": 39081836,
+    "crc32": "19f20004"
+   },
+   {
+    "name": "300_CLNF_pose.txt",
+    "method": 8,
+    "compressed": 607733,
+    "uncompressed": 1676257,
+    "local_header_offset": 327486456,
+    "crc32": "03816587"
+   },
+   {
+    "name": "300_COVAREP.csv",
+    "method": 8,
+    "compressed": 14114044,
+    "uncompressed": 36816180,
+    "local_header_offset": 328094252,
+    "crc32": "c0cb01c2"
+   },
+   {
+    "name": "300_FORMANT.csv",
+    "method": 8,
+    "compressed": 911019,
+    "uncompressed": 2149725,
+    "local_header_offset": 342208357,
+    "crc32": "14ee86e2"
+   },
+   {
+    "name": "300_TRANSCRIPT.csv",
+    "method": 8,
+    "compressed": 3495,
+    "uncompressed": 8655,
+    "local_header_offset": 343119437,
+    "crc32": "e23f4955"
+   }
+  ],
+  "zip_bytes": 343123649,
+  "uncompressed_total_bytes": 474856876,
+  "full_extracted_per_zip_byte": 1.3839234846794253,
+  "audio_entries": [
+   "300_AUDIO.wav",
+   "300_COVAREP.csv",
+   "300_FORMANT.csv",
+   "300_TRANSCRIPT.csv"
+  ],
+  "audio_entries_compressed_bytes": 28726596,
+  "audio_entries_uncompressed_bytes": 59726604,
+  "audio_compressed_fraction_of_zip": 0.083721,
+  "audio_uncompressed_per_zip_byte": 0.174067,
+  "hog_entry": {
+   "name": "300_CLNF_hog.txt",
+   "method": 8,
+   "compressed": 288404558,
+   "uncompressed": 347753376,
+   "local_header_offset": 39081836,
+   "crc32": "19f20004"
+  },
+  "notes": [
+   "No raw video file (.mp4/.avi/.mov) in this zip; visual modality is precomputed CLNF/OpenFace features only.",
+   "PDF (DAICWOZDepression_Documentation_AVEC2017.pdf) lists the same 10 file roles but names differ for ID 300: actual 300_CLNF_hog.txt (PDF: _hog.bin) and 300_CLNF_AUs.txt (PDF: _AUs.csv). Entries sit at the zip root (no folder prefix).",
+   "AUDIO entry uncompressed 20,752,044 bytes; at 16 kHz mono 16-bit (32,000 B/s, ESTIMATE - PDF states 16 kHz head-mounted mic but not channels/bit depth in extracted text) -> 648.5 s = 10.8 min."
+  ]
+ },
+ "documents_zip": {
+  "label": "MEASURED (fetched 6,111,757 bytes; zip listing)",
+  "bytes": 6111757,
+  "entries": [
+   {
+    "name": "COVAREP_2014.pdf",
+    "bytes": 190074
+   },
+   {
+    "name": "cummins_etal_2015.pdf",
+    "bytes": 1173252
+   },
+   {
+    "name": "gratch_etal_2014.pdf",
+    "bytes": 863678
+   },
+   {
+    "name": "scherer_etal2015_VowelSpace.pdf",
+    "bytes": 3207936
+   },
+   {
+    "name": "scherer_stratou_etal_2014.pdf",
+    "bytes": 535267
+   },
+   {
+    "name": "stratou_scherer_etal_2014.pdf",
+    "bytes": 737296
+   },
+   {
+    "name": "transcription-manual.pdf",
+    "bytes": 53462
+   },
+   {
+    "name": "PHQ8.pdf",
+    "bytes": 515171
+   }
+  ]
+ },
+ "eta_line_rate_hours": {
+  "train107": {
+   "bytes": 49460488782,
+   "gib": 46.0637,
+   "gb_decimal": 49.4605,
+   "hours_line_rate": {
+    "25": 4.396,
+    "50": 2.198,
+    "100": 1.099,
+    "200": 0.55,
+    "500": 0.22,
+    "1000": 0.11
+   }
+  },
+  "dev35": {
+   "bytes": 18116084891,
+   "gib": 16.8719,
+   "gb_decimal": 18.1161,
+   "hours_line_rate": {
+    "25": 1.61,
+    "50": 0.805,
+    "100": 0.403,
+    "200": 0.201,
+    "500": 0.081,
+    "1000": 0.04
+   }
+  },
+  "test47": {
+   "bytes": 24364880453,
+   "gib": 22.6916,
+   "gb_decimal": 24.3649,
+   "hours_line_rate": {
+    "25": 2.166,
+    "50": 1.083,
+    "100": 0.541,
+    "200": 0.271,
+    "500": 0.108,
+    "1000": 0.054
+   }
+  },
+  "train_plus_dev142": {
+   "bytes": 67576573673,
+   "gib": 62.9356,
+   "gb_decimal": 67.5766,
+   "hours_line_rate": {
+    "25": 6.007,
+    "50": 3.003,
+    "100": 1.502,
+    "200": 0.751,
+    "500": 0.3,
+    "1000": 0.15
+   }
+  },
+  "all189": {
+   "bytes": 91941454126,
+   "gib": 85.6272,
+   "gb_decimal": 91.9415,
+   "hours_line_rate": {
+    "25": 8.173,
+    "50": 4.086,
+    "100": 2.043,
+    "200": 1.022,
+    "500": 0.409,
+    "1000": 0.204
+   }
+  },
+  "prototype40": {
+   "bytes": 19702606893,
+   "gib": 18.3495,
+   "gb_decimal": 19.7026,
+   "hours_line_rate": {
+    "25": 1.751,
+    "50": 0.876,
+    "100": 0.438,
+    "200": 0.219,
+    "500": 0.088,
+    "1000": 0.044
+   }
+  }
+ },
+ "eta_formula": "hours = bytes*8 / (Mbps*10^6) / 3600 ; ESTIMATE conditional on sustaining the nominal rate end-to-end (Cloudflare -> ISP -> disk). At 80% sustained goodput multiply hours by 1.25.",
+ "accelerated_range_audio_only": {
+  "label": "ESTIMATE (n=1 fraction extrapolated; re-measure per-file from each zip central directory before bulk transfer)",
+  "audio_entry_suffixes": [
+   "_AUDIO.wav",
+   "_TRANSCRIPT.csv",
+   "_COVAREP.csv",
+   "_FORMANT.csv"
+  ],
+  "audio_compressed_fraction": 0.083721,
+  "scopes": {
+   "train107": {
+    "estimated_bytes": 4140873074,
+    "estimated_gib": 3.8565,
+    "hours_line_rate": {
+     "25": 0.368,
+     "50": 0.184,
+     "100": 0.092,
+     "200": 0.046,
+     "500": 0.018,
+     "1000": 0.009
+    },
+    "basis": "ESTIMATE: scope_bytes x 0.083721 (audio-entry compressed fraction, 300_P.zip central-directory probe, n=1)"
+   },
+   "dev35": {
+    "estimated_bytes": 1516693627,
+    "estimated_gib": 1.4125,
+    "hours_line_rate": {
+     "25": 0.135,
+     "50": 0.067,
+     "100": 0.034,
+     "200": 0.017,
+     "500": 0.007,
+     "1000": 0.003
+    },
+    "basis": "ESTIMATE: scope_bytes x 0.083721 (audio-entry compressed fraction, 300_P.zip central-directory probe, n=1)"
+   },
+   "test47": {
+    "estimated_bytes": 2039847966,
+    "estimated_gib": 1.8998,
+    "hours_line_rate": {
+     "25": 0.181,
+     "50": 0.091,
+     "100": 0.045,
+     "200": 0.023,
+     "500": 0.009,
+     "1000": 0.005
+    },
+    "basis": "ESTIMATE: scope_bytes x 0.083721 (audio-entry compressed fraction, 300_P.zip central-directory probe, n=1)"
+   },
+   "train_plus_dev142": {
+    "estimated_bytes": 5657566701,
+    "estimated_gib": 5.269,
+    "hours_line_rate": {
+     "25": 0.503,
+     "50": 0.251,
+     "100": 0.126,
+     "200": 0.063,
+     "500": 0.025,
+     "1000": 0.013
+    },
+    "basis": "ESTIMATE: scope_bytes x 0.083721 (audio-entry compressed fraction, 300_P.zip central-directory probe, n=1)"
+   },
+   "all189": {
+    "estimated_bytes": 7697414667,
+    "estimated_gib": 7.1688,
+    "hours_line_rate": {
+     "25": 0.684,
+     "50": 0.342,
+     "100": 0.171,
+     "200": 0.086,
+     "500": 0.034,
+     "1000": 0.017
+    },
+    "basis": "ESTIMATE: scope_bytes x 0.083721 (audio-entry compressed fraction, 300_P.zip central-directory probe, n=1)"
+   },
+   "prototype40": {
+    "estimated_bytes": 1649518563,
+    "estimated_gib": 1.5362,
+    "hours_line_rate": {
+     "25": 0.147,
+     "50": 0.073,
+     "100": 0.037,
+     "200": 0.018,
+     "500": 0.007,
+     "1000": 0.004
+    },
+    "basis": "ESTIMATE: scope_bytes x 0.083721 (audio-entry compressed fraction, 300_P.zip central-directory probe, n=1)"
+   }
+  },
+  "transfer_per_file": "~1 range GET for the zip tail/EOCD+CD (typically <70 KB window) + 1 range GET per selected entry (local-header parse -> data range); decompress deflate (method 8 in ID 300) and verify entry CRC32 from the CD"
+ },
+ "disk_estimates": {
+  "label": "ESTIMATE from ID-300 ratios (full extracted = 1.3840 x zip bytes; audio-entries extracted = 0.1741 x zip bytes); re-measure after prototype extraction",
+  "full_extracted_gib": {
+   "train107": 63.75,
+   "dev35": 23.35,
+   "test47": 31.4,
+   "train_plus_dev142": 87.1,
+   "all189": 118.5,
+   "prototype40": 25.39
+  },
+  "audio_only_extracted_gib": {
+   "train107": 8.02,
+   "dev35": 2.94,
+   "test47": 3.95,
+   "train_plus_dev142": 10.96,
+   "all189": 14.9,
+   "prototype40": 3.19
+  },
+  "plans_gib": {
+   "naive_keep_zips_plus_full_extract_train_dev": 150.0,
+   "naive_keep_zips_plus_full_extract_all189": 204.1,
+   "recommended_full_download_extract_audio_only_then_delete_zip_train_dev_peak": 11.9,
+   "recommended_full_download_extract_audio_only_keep_zips_train_dev": 73.9,
+   "range_audio_only_no_zip_retained_train_dev": 11.0,
+   "range_audio_only_prototype40": 3.2
+  },
+  "features_allowance": "ESTIMATE <2 GiB for both tracks: participant-level 119-feature rows are KBs/person; even caching 768-d float32 embeddings for 180 windows/person x 189 = 104 MB. Do not cache frame-level SSL/mel for all windows."
+ },
+ "access_terms": {
+  "found_in_fetched_sources": false,
+  "evidence": "Directory listing (index.php) contains only a file index + 'Downloads only. This page does not accept uploads or edits.' The AVEC2017 documentation PDF contains no license, agreement, redistribution, or access terms (full pdftotext searched). documents.zip (8 papers/manuals) likewise contains no dataset data-use agreement (keyword hits were papers' own consent/COVAREP-code-license discussion). Files are served over HTTPS without credentials from this host (HEAD/GET 200), but public HTTP access is not a license to use/redistribute clinical interview audio.",
+  "blocker": "GATING UNKNOWN: obtain/confirm the USC DAIC data-use agreement and its permitted scope (download, retention, redistribution, publication, commercial/non-commercial) BEFORE downloading any participant audio. Agreement turnaround (unknown, plausibly days) can exceed the entire bulk-transfer time at >=100 Mbps. No circumvention is proposed anywhere in this plan; the HTTP-range option uses the same URLs/files the agreement permits."
+ },
+ "loader_alignment": {
+  "canonical_root": "data/raw/DAIC-WOZ/ (also set DAIC_WOZ_PATH=<abs path to data/raw/DAIC-WOZ>); loader candidate roots include ./data/raw, ./data, ./data/raw/DAIC-WOZ relative to cwd and project root (src/data/loader.py:139-159)",
+  "split_filenames": "Rename on arrival to root/train_split.csv, root/dev_split.csv, root/test_split.csv so loader._find_split_file direct matches win deterministically. Keep full_test_split.csv OUTSIDE the data root (e.g. data/raw/meta/) until a locked, documented decision to use its labels for a final test evaluation; with all four server-named CSVs in one dir, loader was locally verified to pick full_test_split.csv (order-dependent).",
+  "wav": "300_AUDIO.wav matches _WAV_RE channel AUDIO; ParticipantRecord.primary_wav prefers _P then _AUDIO (loader.py:104-110), so audio-only extraction works unchanged. No _P/_D/_R channel files exist in the server zips (CD probe, n=1).",
+  "transcript": "300_TRANSCRIPT.csv matches _TRANSCRIPT_RE; tab-separated start/stop/speaker/value parsed by parse_transcript; participant_segments() is the sanctioned filter.",
+  "covarep": "300_COVAREP.csv matches _COVAREP_RE, indexed as covarep_path (respect VUV=0); FORMANT.csv is not indexed by loader (optional keep, ~0.9 MB compressed for ID 300).",
+  "excluded_ids": "342/394/398/460 have no zip and no split row (loader EXCLUDED_PARTICIPANT_IDS matches). Bad-session flags 318/321/341/362/373/444/451/458/480 remain present in splits/zips and are flagged, not dropped, in the full corpus.",
+  "prototype_warning": "With only the 40 prototype zips present, loader.split_count_warnings will (correctly) warn train=30/dev=10 vs official 107/35 - expected, do not edit CSVs to silence it."
+ },
+ "blockers": [
+  "ACCESS TERMS (gating): no license/agreement text in any fetched source; confirm USC DAIC agreement scope before any participant-audio download. See access_terms.",
+  "TEST-LABEL AMBIGUITY: full_test_split.csv carries labels for the 47 test IDs while test_split_Depression_AVEC2017.csv does not, and loader choice between them is filesystem-order dependent unless filenames are pinned. Freeze the choice before any test evaluation; never tune on test.",
+  "NO server checksums: listing publishes no .sha256/.md5; verify by exact byte length (HEAD manifest in this JSON) + zip/entry CRC32, and record locally computed SHA256 in a download manifest.",
+  "HOG/CLNF WASTE: ~84% of a representative zip (ID 300, MEASURED) is CLNF_hog text irrelevant to speech; there is no server-side audio-only download - audio-only transfer requires either extracting from the full zip locally or the HTTP-range entry extraction (terms permitting).",
+  "EXTRAPOLATION RISK: extracted-size and range-transfer estimates rest on a single central-directory probe (ID 300); entry mix may vary by participant. The CD-census step (below) converts this to per-file MEASURED sizes for ~1-70 KB/file before committing to bulk transfer."
+ ],
+ "a4_reconciliation_exact_measured": {
+  "note": "Replaces A4 ASSUMPTION inputs (80 GB total / 423 MB avg / 60.1 GB train+dev / 19.9 GB test / 10.2 GB S0-24). All values below MEASURED (exact HEAD bytes summed over fetched split-CSV IDs) except where labelled ESTIMATE. A4 download hours rescale by bytes: train+dev x(67.577/60.1)=x1.124; test x(24.365/19.9)=x1.224; total x(91.941/80)=x1.149 (decimal GB basis).",
+  "total_189": {
+   "bytes": 91941454126,
+   "gb_decimal": 91.941,
+   "gib": 85.627,
+   "a4_assumed_gb": 80
+  },
+  "avg_zip_bytes": 486462720,
+  "avg_zip_mb_decimal": 486.5,
+  "median_zip_mb_decimal": 464.4,
+  "zip_range_mb_decimal": [
+   195.6,
+   1003.5
+  ],
+  "train107": {
+   "bytes": 49460488782,
+   "gb_decimal": 49.46,
+   "gib": 46.064
+  },
+  "dev35": {
+   "bytes": 18116084891,
+   "gb_decimal": 18.116,
+   "gib": 16.872
+  },
+  "train_plus_dev142": {
+   "bytes": 67576573673,
+   "gb_decimal": 67.577,
+   "gib": 62.936,
+   "a4_assumed_gb": 60.1,
+   "rescale_factor_vs_a4": 1.124
+  },
+  "test47": {
+   "bytes": 24364880453,
+   "gb_decimal": 24.365,
+   "gib": 22.692,
+   "a4_assumed_gb": 19.9
+  },
+  "s0_24_a4_aligned": {
+   "definition": "A4's S0 size (24 participants) made concrete with A1's stratified rule: same pool (train+dev minus BAD_SESSION_FLAGS=134), strata (split x recomputed PHQ8>=10 x Gender), proportional largest-remainder (train 18/dev 6), evenly spaced sorted IDs floor(j*n/k). NOTE: A1's own prototype in this file is 40 participants (18.350 GiB); S0-24 is the smaller A4-aligned first checkpoint - use ONE of {S0-24, prototype-40} as stage 1, not both as separate downloads (S0-24 IDs are not a subset of prototype-40).",
+   "ids": [
+    302,
+    303,
+    305,
+    307,
+    316,
+    319,
+    320,
+    328,
+    335,
+    350,
+    358,
+    367,
+    370,
+    376,
+    380,
+    385,
+    391,
+    420,
+    425,
+    429,
+    439,
+    445,
+    456,
+    468
+   ],
+   "strata": {
+    "('dev', 0, 0)": {
+     "stratum_n": 10,
+     "k": 2,
+     "ids": [
+      307,
+      439
+     ]
+    },
+    "('dev', 0, 1)": {
+     "stratum_n": 11,
+     "k": 2,
+     "ids": [
+      302,
+      420
+     ]
+    },
+    "('dev', 1, 0)": {
+     "stratum_n": 7,
+     "k": 1,
+     "ids": [
+      335
+     ]
+    },
+    "('dev', 1, 1)": {
+     "stratum_n": 5,
+     "k": 1,
+     "ids": [
+      367
+     ]
+    },
+    "('train', 0, 0)": {
+     "stratum_n": 25,
+     "k": 4,
+     "ids": [
+      303,
+      391,
+      425,
+      456
+     ]
+    },
+    "('train', 0, 1)": {
+     "stratum_n": 48,
+     "k": 9,
+     "ids": [
+      305,
+      316,
+      328,
+      358,
+      370,
+      385,
+      429,
+      445,
+      468
+     ]
+    },
+    "('train', 1, 0)": {
+     "stratum_n": 15,
+     "k": 3,
+     "ids": [
+      320,
+      350,
+      376
+     ]
+    },
+    "('train', 1, 1)": {
+     "stratum_n": 14,
+     "k": 2,
+     "ids": [
+      319,
+      380
+     ]
+    }
+   },
+   "bytes": 12533392438,
+   "gb_decimal": 12.533,
+   "gib": 11.673,
+   "positives_recomputed": 7,
+   "n_by_split": {
+    "train": 18,
+    "dev": 6
+   },
+   "a4_assumed_gb": 10.2
+  },
+  "prototype40_a1": {
+   "bytes": 19702606893,
+   "gb_decimal": 19.703,
+   "gib": 18.349
+  }
+ },
+ "disk_budget_127gb": {
+  "free_measured": "127 GB available on / (937 GB volume, 86% used) - orchestrator-verified and re-checked locally with df (2026-12-09). Treat as a hard cap with >=20 GB headroom target for OS/other agents.",
+  "rule": "MANDATORY streaming per participant, sequential: download ONE zip -> extract needed entries only (_AUDIO.wav/_TRANSCRIPT.csv/_COVAREP.csv/_FORMANT.csv) -> verify size+CRC (+record SHA256 in manifest) -> DELETE the zip before the next file. Never retain the zip corpus; never fully extract HOG/CLNF. Range-audio path is the same flow without the transient zip.",
+  "peaks": {
+   "S0_24": {
+    "zip_bytes": 12533392438,
+    "zip_gb_decimal": 12.533,
+    "zip_gib": 11.673,
+    "audio_only_extracted_gib_est": 2.03,
+    "transient_max_single_zip_gib": 0.935,
+    "streaming_peak_gib_est": 2.97,
+    "streaming_peak_label": "ESTIMATE: cumulative audio-only extracted (0.1741 x zip bytes, ID-300 ratio extrapolated) + one transient zip at a time (download -> extract-needed -> CRC-verify -> DELETE zip, sequential per participant)",
+    "full_extract_gib_est": 16.15,
+    "naive_keep_zips_and_full_extract_gib_est": 27.8
+   },
+   "prototype40": {
+    "zip_bytes": 19702606893,
+    "zip_gb_decimal": 19.703,
+    "zip_gib": 18.349,
+    "audio_only_extracted_gib_est": 3.19,
+    "transient_max_single_zip_gib": 0.935,
+    "streaming_peak_gib_est": 4.13,
+    "streaming_peak_label": "ESTIMATE: cumulative audio-only extracted (0.1741 x zip bytes, ID-300 ratio extrapolated) + one transient zip at a time (download -> extract-needed -> CRC-verify -> DELETE zip, sequential per participant)",
+    "full_extract_gib_est": 25.39,
+    "naive_keep_zips_and_full_extract_gib_est": 43.7
+   },
+   "S1_train_plus_dev142": {
+    "zip_bytes": 67576573673,
+    "zip_gb_decimal": 67.577,
+    "zip_gib": 62.936,
+    "audio_only_extracted_gib_est": 10.96,
+    "transient_max_single_zip_gib": 0.935,
+    "streaming_peak_gib_est": 11.89,
+    "streaming_peak_label": "ESTIMATE: cumulative audio-only extracted (0.1741 x zip bytes, ID-300 ratio extrapolated) + one transient zip at a time (download -> extract-needed -> CRC-verify -> DELETE zip, sequential per participant)",
+    "full_extract_gib_est": 87.1,
+    "naive_keep_zips_and_full_extract_gib_est": 150.0
+   }
+  },
+  "forbidden": "Naive keep-zips+full-extract for train+dev = 150.0 GiB ESTIMATE > 127 GiB free - OVERFLOWS. Full-extract-and-keep for all-189 = 204.1 GiB - OVERFLOWS. Even full-extract-delete-zip train+dev peaks at 87.1+0.9=88.0 GiB ESTIMATE (fits but leaves <39 GiB; not recommended).",
+  "downstream_allowance_est": "Add <2 GiB features/embeddings (A1 ESTIMATE) + A4's FT window memmap 1.54 GB + ~1.1 GB HF encoder weights + <=2 checkpoints/seed (A4 ESTIMATES, relayed): S1 streaming total ~11.9 + ~5 = ~17 GiB peak - leaves >100 GiB free. Range path S1 peak ~11.0 GiB data-only."
+ },
+ "feature_backend_pin_note": "A4 RELAYED RISK (not re-measured by A1): pin the numpy-fallback feature backend used for benchmarks (librosa absent in the working python). Installing librosa silently switches src/features/audio_features.py to the librosa/pyin path: different feature VALUES for the same 119 names (invalidates trained heads) and, per A4 ESTIMATE, 10-100x slower F0 (pyin RTF 0.1-1.0 on long joined audio). Record backend+version (e.g. LIBROSA_AVAILABLE) in the run manifest; use identical backend for training and inference; re-benchmark + retrain if ever switching."
+}

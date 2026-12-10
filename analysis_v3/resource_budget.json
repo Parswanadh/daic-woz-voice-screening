@@ -1,0 +1,120 @@
+{
+  "schema": "resource_budget_v3",
+  "companion_doc": "analysis_v3/parallel_plan.md",
+  "generated_by": "W1-D (Wave 1 Round-3), 2026-12-10",
+  "units_note": "GB/GiB in machine fields are GiB (2^30) unless named *_mbps; GPU memory in MiB. Labels: MEASURED = observed/timed on this machine; ESTIMATE = arithmetic from stated assumptions.",
+  "machine_snapshot_measured": {
+    "cpus": 22,
+    "ram_total_gb": 15,
+    "ram_available_gb": 1.38,
+    "ram_available_source": "scripts/check_resources.py live runs (/proc/meminfo MemAvailable): 1.58 GiB at first writing, 1.38 GiB at Fix Round 1/5 re-run; free -h showed 1.5Gi available, 13Gi used. Verdict STOP either way.",
+    "swap_used_gb": 18,
+    "swap_total_gb": 26,
+    "gpu_name": "NVIDIA GeForce RTX 4070 Laptop",
+    "gpu_total_mib": 8188,
+    "gpu_used_mib": 905,
+    "gpu_free_mib": 6879,
+    "gpu_compute_processes": 0,
+    "disk_size_gb": 937,
+    "disk_free_gb": 126.72,
+    "loadavg_1_5_15": [3.27, 3.32, 3.87],
+    "checker_verdict_now": "STOP",
+    "checker_exit_code_now": 3,
+    "checker_stop_reason": "RAM available ~1.4-1.6 GiB < 2.00 GiB floor (GPU, disk, load dimensions all GO); pool_tier none"
+  },
+  "guard_thresholds": {
+    "tool": "scripts/check_resources.py",
+    "exit_codes": {"GO": 0, "CAUTION": 2, "STOP": 3},
+    "ram_stop_below_gb_default": 2.0,
+    "ram_caution_below_gb": 6.0,
+    "tier_rule": "ONE rule, checker is source of truth: STOP (pool_tier none) RAM < min_available_gb; CAUTION (pool_tier half) RAM < max(6.0, min_available_gb) OR any caution dimension; GO (pool_tier full) otherwise. Report JSON carries ram_tier + pool_tier.",
+    "min_available_gb_option": "raises the STOP floor for heavy stages (caution/GO level = max(6.0, min_available_gb))",
+    "gpu_refuse_if_other_compute_process": true,
+    "gpu_allowances": {
+      "ignore_pid": "repeatable --ignore-pid PID: our own embeddings pid recorded at launch; use on every re-poll during features||embeddings overlap so our stream does not false-STOP; other pids still STOP",
+      "allow_gpu_process": "blanket-ignore process presence (caller owns GPU stream); >6 GiB-used STOP still applies",
+      "cpu_only": "ignore GPU dimension entirely; pure-CPU gates; mutually exclusive with --require-gpu"
+    },
+    "gpu_refuse_if_used_above_mib": 6144,
+    "gpu_unknown_or_partial": "CAUTION, or STOP with --require-gpu; cpu_only ignores it",
+    "disk_stop_below_gb_default": 10.0,
+    "disk_caution_below_gb": 20.0,
+    "load_caution_if_1min_load_gte_cpus": true,
+    "extraction_cap_gb": 10.0
+  },
+  "pool_sizing_rule": {
+    "reserve_gb_for_orchestrator_and_desktop": 3.0,
+    "feature_worker_rss_est_gb": 0.15,
+    "feature_worker_rss_label": "ESTIMATE (per-window workers; A4 joined-clip workers estimated 0.3-0.5 GB). MUST be replaced by S0-measured RSS before scaling.",
+    "tiers": {
+      "none_STOP": "0 workers; py_compile/static checks only",
+      "half_CAUTION": "half budgets: download 4, features 4, seeds 2, draws 2, prefetch 1 (any CAUTION verdict, incl. RAM 2-<6 GiB or non-RAM caution dims)",
+      "full_GO": "per-stage budgets below, subject to workers*rss_est <= ram_available - reserve (RAM >= max(6, floor) and no caution dimension)"
+    },
+    "one_heavy_pool_at_a_time": "exactly one heavy CPU pool and/or the single GPU stream; exception: embeddings prefetch (depth 2) with feature pool reduced to 4. Mid-run re-polls during overlap MUST use --ignore-pid <embeddings_pid>.",
+    "poll_cadence": "before every pool launch and every ~10 participants / 60 s during long stages (with --ignore-pid for our GPU pid while embeddings run)"
+  },
+  "per_stage_budgets": {
+    "access_gate": {"workers": 0, "parallel": false, "label": "human serial bottleneck (USC agreement); calendar days possible"},
+    "cd_census": {"io_threads": 8, "parallel": true, "checkpoint_key": ["participant_id"], "transfer_est_mb_total": 10, "transfer_basis": "142 x <=70 KB tail window ESTIMATE"},
+    "range_download": {"io_threads": 8, "io_threads_start": 4, "ramp_rule": "ramp 4->8 only if goodput <80% of line rate on S0 probe and zero 429/5xx", "parallel": true, "checkpoint_key": ["participant_id"], "inflight_wav_est_mb_per_participant": 79, "inflight_wav_basis": "S1-mean zip 475891364 B (67576573673/142) x 0.1741 audio ratio; all-189 mean 486462720 B is a different denominator", "inflight_transient_est_gb_at_8": 0.62},
+    "fullzip_fallback_download": {"concurrent": 4, "parallel": true, "checkpoint_key": ["participant_id"], "transient_worst_gb": 3.7, "transient_basis": "4 x largest zip 0.935 GiB MEASURED (ID 380, 1,003,461,895 B)"},
+    "windows": {"workers": "piggyback on shards", "parallel": true, "checkpoint_key": ["participant_id", "window_id"]},
+    "classical_features": {"cpu_processes": 8, "threads_per_worker": 1, "rss_est_mb_each": 150, "rss_est_label": "ESTIMATE", "ram_est_total_gb": 1.2, "parallel": true, "checkpoint_key": ["participant_id", "window_id"], "reduced_to_4_during_embeddings": true},
+    "ssl_embeddings": {"gpu_processes": 1, "batch": 16, "dtype": "fp16", "prefetch_queue_depth": 2, "parallel": false, "serial_reason": "single GPU", "checkpoint_key": ["participant_id", "window_id", "encoder"], "gpu_peak_alloc_mib_measured": 1863, "fallback_batches": [8, 4, 1], "repoll_during_overlap": "check_resources.py --ignore-pid <embeddings_pid> (record pid at launch; usurper pids still STOP)"},
+    "heads_seed_training": {"cpu_processes_max": 4, "parallel": true, "checkpoint_key": ["config", "seed"]},
+    "calibrators": {"workers_max": 4, "parallel_by_budget_tier": true, "fit_source": "train-CV/dev-OOF only; never test; never 0.5-by-default"},
+    "budget_curve_draws": {"workers_max": 4, "parallel": true, "checkpoint_key": ["budget", "draw", "seed"], "note": "parallel draws do not reduce participant-variance CI (dev n=35, AUC CI approx +/-0.20, A2)"},
+    "fine_tune_s2": {"gpu_processes": 1, "seeds": "sequential on GPU", "batch_default": 8, "dataloader_helpers_max": 2, "parallel": false, "checkpoint_key": ["config", "seed", "epoch"]},
+    "predictor_fix_wave2": {"parallel_with_training": true, "note": "plumbing only; final backend/model lock waits for adoption gate"},
+    "ui_wave2": {"serving_processes": 1, "note": "warm single process; hop=window streaming"},
+    "pendrive_package": {"concurrent_copies": 1, "hashing_workers_max": 4, "parallel": false, "serial_reason": "single pen drive write bandwidth; freeze source during copy"},
+    "tests": {"shard_processes": 1, "parallel": false, "note": "sequential shards; pools <=4 inside a shard; orchestrator final run serial"}
+  },
+  "amdahl_inputs": {
+    "zip_bytes_measured": {"s1_train_dev_142": 67576573673, "s0_24": 12533392438, "avg_zip_s1_traindev_142": 475891364, "avg_zip_all189": 486462720, "max_zip": 1003461895},
+    "range_fraction_id300_measured_n1": 0.08372,
+    "range_transfer_est_bytes": {"s1": 5657510748, "s0": 1049295615},
+    "windows_central_est": {"s1": 6390, "s1_low": 4090, "s1_high": 9372, "s0": 1080, "train_only": 4815},
+    "classical_per_10s_window_s_measured": 0.065,
+    "feature_pool_speedup_planning": {"adopted": 4.0, "range": [3.0, 6.0], "amdahl_ceiling_p8_serialfrac_0.03": 6.6, "tiny_job_measured_incl_startup": 1.76},
+    "ssl_windows_per_s_measured": {"b16_fp16": 136.1, "b8_fp16": 130.6, "b1": 87.7},
+    "ssl_pipeline_windows_per_s_est": [30, 80],
+    "heads_lr_cv_5x3_seeds_s_measured": 0.59,
+    "fine_tune": {"steps_per_epoch_b8_measured_scale": 602, "plan_epochs_x_seeds": "4x3", "total_steps": 7224, "step_s_measured_b8_last2": 0.151, "pure_compute_min": 18.2},
+    "disk_streaming_peak_gib_est": {"s1_audio_extracted_cumulative": 10.96, "s1_peak_incl_one_transient_zip_if_wavs_kept": 11.9, "s1_cap_compliant_streaming": "in-flight only, <=~4 total (features/embeddings/manifests persistent <<2)",
+      "s1_naive_keep_zips_and_extract_forbidden": 150.0}
+  },
+  "wall_clock_model_est": {
+    "basis": "arithmetic in analysis_v3/parallel_plan.md section 4; network times at line rate (multiply by 1.25 at 80% sustained goodput); excludes access-gate human latency",
+    "s1_machine_excl_network_min": {"sequential_same_scope_1encoder": [11, 14.5], "parallel_plan_1encoder": [4.5, 8.5], "parallel_plan_3encoders": [7.5, 15]},
+    "s1_end_to_end": {
+      "range_100mbps_min": [10, 14],
+      "range_25mbps_min": [40, 46],
+      "fullzip_100mbps_min": [95, 120],
+      "fullzip_500mbps_min": [25, 30]
+    },
+    "s0_end_to_end": {"range_100mbps_min": [3, 5], "fullzip_100mbps_min": [19, 24]},
+    "s2_end_to_end": {"range_100mbps_h": [0.8, 2.2], "fullzip_100mbps_h": [2.3, 3.7], "fine_tune_realistic_h_est": [0.5, 1.8]},
+    "round2_sequential_reference": "A4 S1 printed central ~1.7 h @100 Mbps on assumed 60.1 GB; rescaled with A1 exact bytes (download 90 min) + sequential machine 25-45 min = 115-135 min. Parallel full-zip 95-120 min is only ~1.1-1.3x faster end-to-end at 100 Mbps (network floor); range-path gain is mostly byte reduction (8.4%), not parallelism. Machine-only parallel speedup ~1.8-2.5x (1 encoder)."
+  },
+  "failure_stop_conditions": {
+    "ram_available_below_gb": 2.0,
+    "disk_free_below_gb": 10.0,
+    "extraction_transient_above_gb": 10.0,
+    "crc_mismatch_stop_rule": "quarantine+retry once per file; STOP bulk if rate >2% over >=20 files or >=3 consecutive",
+    "network_stop_rule": "429/5xx >5% rolling 20 files or goodput <50% line rate for 3 consecutive files: halve IO threads; persistent: STOP download stage",
+    "gpu_oom_ladder": ["B=16 fp16 (frozen)", "B=8", "B=4", "B=1"],
+    "gpu_refuse_if_used_above_mib": 6144,
+    "backend_drift": "STOP chain on any mismatch of pinned {backend, librosa_available, versions, FEATURE_NAMES order} across extract/train/serve manifests",
+    "test_label_leak_alarm": "STOP eval and quarantine results if test labels load, split overlap != 0, or loader selects full_test_split.csv",
+    "scale_surprise_reprice_if_deviation_gt_pct": 20
+  },
+  "wave2_file_ownership": {
+    "W2-A_ui": ["app/streamlit_app.py"],
+    "W2-B_serving_hygiene": ["src/evaluation/predictor.py", "new dedicated serving test file (W2-C creates e2e files; coordinate names)"],
+    "W2-C_e2e_tests": ["tests/test_e2e_synthetic.py", "tests/test_serving_hygiene.py"],
+    "W2-D_html_parallel_section": ["report_v2/build_report.py", "report_v2/index.template.html", "report_v2/report_data.json", "report_v2/report_data.demo.json", "report_v2/report_data.schema.json"],
+    "rule": "each Wave-2 agent edits ONLY its listed paths; analysis_v3/resource_budget.json is read-only input for W2-D after Wave-1 freeze"
+  }
+}
